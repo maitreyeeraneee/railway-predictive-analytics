@@ -1,107 +1,74 @@
 # 🚆 Railway Predictive Analytics
 
-\<p align="center">
-&#x20; \*\*Can railway network structure help predict train delays?\*\*
-&#x20; \<br/>
-&#x20; A Data Science project combining graph theory, feature engineering and machine learning.
-\</p>
+**Can railway network structure help explain and predict train delays?**
 
-\<p align="center">
-&#x20; ![Python]\([https://img.shields.io/badge/Python-blue?logo=python](https://img.shields.io/badge/Python-blue?logo=python))
-&#x20; ![ML]\([https://img.shields.io/badge/Machine_Learning-Regression-orange](https://img.shields.io/badge/Machine_Learning-Regression-orange))
-&#x20; ![NetworkX]\([https://img.shields.io/badge/Graph_Theory-NetworkX-green](https://img.shields.io/badge/Graph_Theory-NetworkX-green))
-\</p>
+An applied machine learning project investigating railway delays through network science, temporal feature engineering and predictive modelling.
 
-## ⚡ About
+![Python](https://img.shields.io/badge/Python-blue?logo=python)
+![Machine Learning](https://img.shields.io/badge/Machine%20Learning-Regression-orange)
+![NetworkX](https://img.shields.io/badge/Network%20Science-NetworkX-green)
 
-Exploring Indian Railway delays using September 2024 data.
+## Overview
 
-This project covers:
+Using Indian Railway data from September 2024, this project explores the relationship between railway network structure, historical station performance and train arrival delays.
 
-- Exploratory Data Analysis (EDA)
-- Railway network analysis using NetworkX
-- Graph centrality and historical delay features
-- Machine learning regression models
-- Chronological model evaluation
+**Key components**
+- Exploratory data analysis and delay pattern analysis
+- Railway network modelling using NetworkX
+- Graph centrality and connectivity measures
+- Historical and rolling station-level features
+- Regression modelling and performance evaluation
 
-## 📊 Visuals
+## Visual Insights
 
-\<p align="center">   \<img src="reports/arrival_delay_distribution.png" width="48%"/>   \<img src="reports/daily_average_delay.png" width="48%"/> \</p>
+![Arrival Delay Distribution](reports/arrival_delay_distribution.png)
 
-\<p align="center">   \<img src="reports/delay_categories.png" width="65%"/> \</p>
+![Daily Average Delay](reports/daily_average_delay.png)
 
-## 🤖 Models & Evaluation
+![Delay Categories](reports/delay_categories.png)
 
-| Models     |                                            |
-| ---------- | ------------------------------------------ |
-| Baselines  | Zero, Mean, Median                         |
-| Regression | Ridge                                      |
-| Ensemble   | Random Forest, Histogram Gradient Boosting |
+## Modelling
 
-**Metrics:** MAE · RMSE · R²
+| Model | Approach |
+|---|---|
+| Zero, Mean, Median | Baselines |
+| Ridge Regression | Regularised linear model |
+| Random Forest | Ensemble learning |
+| Histogram Gradient Boosting | Gradient boosting |
 
-**Advanced model split:** September 1–23 (training), September 24–30 (testing).
+**Evaluation:** MAE · RMSE · R²
 
-## 🔄 Workflow
+**Validation strategy:** Chronological split — September 1–23 for training and September 24–30 for testing.
+
+## Workflow
 
 ```mermaid
 flowchart TD
- A[Railway Data] --> B[EDA & Cleaning]
- B --> C[Network Analysis]
- C --> D[Feature Engineering]
- D --> E[ML Models]
- E --> F[Evaluation & Predictions]
+    A[Railway Data] --> B[Exploratory Analysis]
+    B --> C[Network Modelling]
+    C --> D[Temporal Feature Engineering]
+    D --> E[Predictive Modelling]
+    E --> F[Model Evaluation]
 ```
 
-## 🛠️ Tech Stack
+## Technology
 
 `Python` `Pandas` `NumPy` `Scikit-learn` `NetworkX` `Matplotlib` `Seaborn`
 
-## 📁 Structure
+## Repository Structure
 
 ```text
-railway-predictive-analytics/
-├── data/
-├── reports/
-├── src/
+├── data/       # Raw and processed datasets
+├── reports/    # Analysis outputs and visualisations
+├── src/        # Data processing and ML pipelines
 ├── requirements.txt
 └── README.md
 ```
 
-## 🚀 Run Locally
+*Large datasets and trained model files are excluded from the repository.*
 
-```bash
-git clone https://github.com/maitreyeeraneee/railway-predictive-analytics.git
-cd railway-predictive-analytics
-python -m venv .venv
-```
+---
 
-Activate environment (Windows PowerShell):
+**Maitreyee Rane**
 
-```powershell
-.venv\Scripts\Activate.ps1
-```
-
-Install dependencies:
-
-```bash
-pip install -r requirements.txt
-```
-
-Add the required datasets to `data/raw/Indian-Railway-Network-and-Delays/` before running the scripts.
-
-Example:
-
-```bash
-python src/graph_analysis.py
-python src/advanced_feature_engineering.py
-python src/model_training_advanced.py
-```
-
-*Large datasets and trained models are excluded from GitHub.*
-
-## 👩‍💻 About
-
-**Maitreyee Rane** | Data Science
-
-*Making sense of railway delays, one feature at a time.* 🚆
+*Exploring the intersection of network science and predictive analytics.*
