@@ -1,0 +1,38 @@
+
+# Python virtual environment
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+
+# Environment variables and secrets
+.env
+.env.*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Model files (review before committing)
+*.pkl
+*.joblib
+*.h5
+*.pt
+*.pth
+
+# Large files
+data/processed/*.csv
+data/raw/Indian-Railway-Network-and-Delays/train_delays_Sep2024.json
+data/raw/Indian-Railway-Network-and-Delays/train_routes_delays_Sep2024.csv
+reports/advanced_model_predictions.csv
