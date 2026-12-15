@@ -50,24 +50,38 @@ def _inject_css() -> None:
     st.markdown(
         """
         <style>
-        :root { --navy:#081827; --navy2:#0d2538; --teal:#31d7c4; --muted:#9bb2c2; }
-        .stApp { background: radial-gradient(circle at 85% 0%, #123d50 0, #081827 42%, #06111e 100%); color:#eef8fb; }
-        [data-testid="stSidebar"] { background: linear-gradient(180deg,#071521 0%,#0b2232 100%); border-right:1px solid #1d4657; }
+        :root { --navy:#071521; --navy2:#0c2435; --panel:#102b3b; --teal:#43ddca; --muted:#9bb2c2; --line:#23485a; }
+        .stApp { background: radial-gradient(ellipse at 78% -5%, rgba(32,112,124,.34), transparent 34%), linear-gradient(145deg,#071521 0%,#091b2a 55%,#06111d 100%); color:#eef8fb; }
+        [data-testid="stSidebar"] { background:linear-gradient(180deg,#06131f 0%,#0a1e2c 58%,#0b2635 100%); border-right:1px solid #1d4657; }
         [data-testid="stSidebar"] * { color:#d9edf2; }
-        [data-testid="stSidebar"] [data-testid="stRadio"] label { border-radius:10px; padding:.4rem .55rem; }
-        [data-testid="stSidebar"] [data-testid="stRadio"] label:hover { background:#12384a; }
+        [data-testid="stSidebar"] [data-testid="stRadio"] label { border:1px solid transparent; border-radius:11px; padding:.48rem .65rem; transition:background .15s ease,border-color .15s ease; }
+        [data-testid="stSidebar"] [data-testid="stRadio"] label:hover { background:#12384a; border-color:#245568; }
+        [data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) { background:linear-gradient(100deg,rgba(38,125,130,.30),rgba(15,51,67,.66)); border-color:rgba(67,221,202,.44); box-shadow:inset 3px 0 #43ddca; }
+        [data-testid="stSidebar"] [data-testid="stRadio"] label p { font-weight:550; }
+        .brand-mark { display:flex; align-items:center; gap:.7rem; padding:.55rem .15rem .9rem; }
+        .brand-icon { display:grid; place-items:center; width:39px; height:39px; border-radius:12px; color:#08202c; background:linear-gradient(145deg,#73efdc,#29bfae); font-size:1.2rem; box-shadow:0 8px 24px rgba(49,215,196,.18); }
+        .brand-name { color:#f1fbfc; font-weight:700; font-size:1rem; line-height:1.2; }
+        .brand-sub { color:#96b5c1; font-size:.76rem; margin-top:.15rem; }
+        .nav-label { color:#80a2af; font-size:.68rem; font-weight:750; letter-spacing:.15em; text-transform:uppercase; padding:.55rem .15rem .25rem; }
+        .sidebar-status { border:1px solid #1e4656; border-radius:13px; padding:.8rem .85rem; background:rgba(8,28,42,.72); color:#b8d0d9; font-size:.8rem; line-height:1.45; }
+        .sidebar-status strong { display:block; color:#dcf5f2; margin-bottom:.18rem; }
         h1,h2,h3 { letter-spacing:-0.03em; }
         h1 { font-size:clamp(2.1rem,4vw,3.2rem) !important; line-height:1.05 !important; margin-bottom:.6rem !important; }
         h2 { margin-top:1.6rem !important; }
         h3 { color:#d9edf2; }
-        [data-testid="stMainBlockContainer"] { max-width:1440px; padding-top:2.2rem; padding-bottom:3rem; }
-        [data-testid="stHorizontalBlock"] { gap:1rem; }
+        [data-testid="stMainBlockContainer"] { max-width:1420px; padding:2.1rem clamp(1rem,3vw,2.6rem) 3.5rem; }
+        [data-testid="stHorizontalBlock"] { gap:1.15rem; }
         .page-meta { color:#9bb2c2; font-size:.9rem; margin-bottom:1.3rem; }
         .eyebrow { color:var(--teal); font-size:.78rem; font-weight:700; letter-spacing:.16em; text-transform:uppercase; }
-        .hero { padding:clamp(1.5rem,4vw,2.6rem); border:1px solid #245568; border-radius:24px; background:linear-gradient(130deg,rgba(15,55,72,.95),rgba(8,24,39,.72)); box-shadow:0 24px 70px rgba(0,0,0,.2); }
+        .hero { position:relative; overflow:hidden; padding:clamp(1.65rem,4vw,2.9rem); border:1px solid #245568; border-radius:25px; background:linear-gradient(118deg,rgba(15,55,72,.96),rgba(8,24,39,.85) 64%,rgba(11,42,55,.78)); box-shadow:0 24px 70px rgba(0,0,0,.22); }
+        .hero:after { content:""; position:absolute; width:270px; height:270px; right:-100px; top:-115px; border:1px solid rgba(67,221,202,.13); border-radius:50%; box-shadow:0 0 0 24px rgba(67,221,202,.025),0 0 0 50px rgba(67,221,202,.02); pointer-events:none; }
         .hero p { color:#b9d1da; max-width:780px; font-size:1.05rem; }
-        .notice { padding:1rem 1.15rem; border-radius:14px; background:#102b3a; border-left:4px solid var(--teal); color:#c9e4e8; }
-        .kpi { padding:1.1rem 1.2rem; border:1px solid #245568; border-radius:16px; background:rgba(13,37,56,.86); min-height:118px; }
+        .notice { padding:1rem 1.15rem; border-radius:14px; background:linear-gradient(110deg,rgba(16,43,58,.96),rgba(12,34,49,.88)); border:1px solid #1b4858; border-left:4px solid var(--teal); color:#c9e4e8; }
+        .prediction-heading { margin:.2rem 0 .45rem; font-size:clamp(1.8rem,3vw,2.55rem); font-weight:730; line-height:1.12; letter-spacing:-.04em; color:#effafa; }
+        .prediction-subtitle { color:#a9c1ca; margin:0 0 .65rem; max-width:760px; }
+        .section-kicker { color:#43ddca; text-transform:uppercase; letter-spacing:.12em; font-size:.71rem; font-weight:750; margin:0 0 .5rem; }
+        [data-testid="stVerticalBlockBorderWrapper"] { border-color:rgba(43,88,105,.78); border-radius:17px; background:linear-gradient(145deg,rgba(13,38,53,.72),rgba(8,27,41,.72)); }
+        .kpi { padding:1.1rem 1.2rem; border:1px solid #245568; border-radius:17px; background:linear-gradient(145deg,rgba(16,43,59,.95),rgba(9,29,44,.94)); min-height:118px; box-shadow:0 12px 32px rgba(0,0,0,.12); }
         .kpi-label { color:var(--muted); font-size:.78rem; text-transform:uppercase; letter-spacing:.1em; }
         .kpi-value { color:#f2ffff; font-size:1.75rem; font-weight:700; margin-top:.35rem; }
         .kpi-caption { color:#83b6bf; font-size:.78rem; margin-top:.2rem; }
@@ -77,6 +91,15 @@ def _inject_css() -> None:
         div[data-testid="stDataFrame"] { border:1px solid #21485a; border-radius:12px; overflow:hidden; }
         div[data-baseweb="select"] > div, div[data-baseweb="input"] > div { background:#102b3a; border-color:#245568; }
         .small-muted { color:var(--muted); font-size:.88rem; }
+        .rail-route { display:flex; align-items:center; gap:0; margin-top:1.5rem; max-width:650px; color:#c1d8df; font-size:.76rem; letter-spacing:.03em; }
+        .rail-stop { display:flex; align-items:center; gap:.45rem; white-space:nowrap; }
+        .rail-dot { width:9px; height:9px; border:2px solid var(--teal); border-radius:50%; background:#0c2937; box-shadow:0 0 12px rgba(67,221,202,.35); }
+        .rail-track { height:1px; flex:1; min-width:30px; margin:0 .7rem; background:linear-gradient(90deg,#267d82,#43ddca,#267d82); position:relative; }
+        .rail-train { position:absolute; left:48%; top:-10px; width:24px; height:13px; border-radius:5px 5px 2px 2px; background:#43ddca; box-shadow:0 0 18px rgba(67,221,202,.32); }
+        .rail-train:before { content:""; position:absolute; left:5px; top:3px; width:5px; height:4px; border-radius:1px; background:#0b2937; box-shadow:8px 0 #0b2937; }
+        .rail-train:after { content:""; position:absolute; bottom:-3px; left:4px; width:4px; height:4px; border-radius:50%; background:#d4fffa; box-shadow:12px 0 #d4fffa; }
+        [data-testid="stPlotlyChart"], [data-testid="stVegaLiteChart"], [data-testid="stArrowVegaLiteChart"] { border:1px solid rgba(35,72,90,.75); border-radius:15px; background:rgba(10,30,45,.45); padding:.35rem; }
+        @media(max-width:700px) { [data-testid="stMainBlockContainer"] { padding-top:1rem; } .rail-route { font-size:.68rem; } .rail-track { min-width:18px; margin:0 .4rem; } }
         </style>
         """,
         unsafe_allow_html=True,
@@ -200,7 +223,7 @@ def render_home() -> None:
         return
     metrics = manifest["metrics_reference"]
     st.markdown(
-        '<div class="hero"><div class="eyebrow">Railway delay intelligence</div><h1>Make arrival uncertainty visible.</h1><p>A validated Random Forest trained on leakage-safe historical, calendar, identity, and network features from September 2024 railway service data.</p></div>',
+        '<div class="hero"><div class="eyebrow">Railway delay intelligence</div><h1>Make arrival uncertainty visible.</h1><p>A validated Random Forest trained on leakage-safe historical, calendar, identity, and network features from September 2024 railway service data.</p><div class="rail-route"><span class="rail-stop"><i class="rail-dot"></i>Schedule</span><span class="rail-track"><i class="rail-train"></i></span><span class="rail-stop"><i class="rail-dot"></i>Arrival estimate</span></div></div>',
         unsafe_allow_html=True,
     )
     st.write("")
@@ -233,46 +256,52 @@ def render_home() -> None:
 
 
 def render_prediction() -> None:
-    st.markdown('<div class="eyebrow">Prediction workspace</div>', unsafe_allow_html=True)
-    st.title("Saved-record demonstration")
-    st.markdown('<div class="notice"><strong>Why demonstration mode?</strong><br>The model needs 64 engineered inputs, including prior observed delay history and network values. The current repository cannot safely reconstruct those inputs from only a new train, station, and schedule without inventing history. Choose a real saved v2 feature record below; no target label is used for the prediction.</div>', unsafe_allow_html=True)
-    st.write("")
+    st.markdown('<div class="eyebrow">Prediction workspace</div><div class="prediction-heading">Estimate an arrival delay</div><p class="prediction-subtitle">Choose a real saved service record, then run the validated model on its existing features.</p>', unsafe_allow_html=True)
+    st.markdown('<div class="rail-route" style="margin:.7rem 0 1rem"><span class="rail-stop"><i class="rail-dot"></i>Service</span><span class="rail-track"><i class="rail-train"></i></span><span class="rail-stop"><i class="rail-dot"></i>Estimate</span></div>', unsafe_allow_html=True)
+    st.markdown('<div class="notice"><strong>Demonstration mode</strong> | This model requires 64 engineered inputs, including prior delay history and network values. A new service form cannot safely recreate these inputs yet. This demo uses a saved feature record; its actual delay is not shown or used.</div>', unsafe_allow_html=True)
+
     records = get_demo_records()
     trains = sorted(records["train"].unique().tolist())
-    train = st.selectbox("Train", trains, help="Train identifiers available in the saved v2 demonstration sample.")
-    train_rows = records.loc[records["train"].eq(train)]
-    stations = sorted(train_rows["station"].unique().tolist())
-    station = st.selectbox("Station", stations, help="Stations observed for the selected train in the saved v2 sample.")
-    candidates = train_rows.loc[train_rows["station"].eq(station)].sort_values(["date", "row_id"])
-    labels = [f"{row.date:%Y-%m-%d}  •  row {int(row.row_id)}" for row in candidates.itertuples()]
-    selected_label = st.selectbox("Saved service record", labels)
-    selected = candidates.iloc[labels.index(selected_label)]
-    c1, c2, c3 = st.columns(3)
-    with c1: st.metric("Service date", selected["date"].strftime("%d %b %Y"))
-    with c2: st.metric("Train", str(selected["train"]))
-    with c3: st.metric("Station", str(selected["station"]))
-    st.caption("The selected row's scheduled/calendar, history, identity, and network features are passed unchanged to the persisted model. The actual arrival delay is not displayed or used.")
-    if st.button("Run prediction", type="primary", width="stretch"):
-        feature_row = pd.DataFrame([selected[ get_artifact()["feature_names"] ].to_dict()])
+    with st.container(border=True):
+        st.markdown('<div class="section-kicker">Step 1: Select a saved service</div>', unsafe_allow_html=True)
+        train_col, station_col, record_col = st.columns([1, 1, 1.25], gap="medium")
+        with train_col:
+            train = st.selectbox("Train", trains, help="Train identifiers available in the saved v2 demonstration sample.")
+        train_rows = records.loc[records["train"].eq(train)]
+        stations = sorted(train_rows["station"].unique().tolist())
+        with station_col:
+            station = st.selectbox("Station", stations, help="Stations observed for the selected train in the saved v2 sample.")
+        candidates = train_rows.loc[train_rows["station"].eq(station)].sort_values(["date", "row_id"])
+        labels = [f"{row.date:%Y-%m-%d} | record {int(row.row_id)}" for row in candidates.itertuples()]
+        with record_col:
+            selected_label = st.selectbox("Service date", labels, help="Choose a real feature record from the saved demonstration sample.")
+        selected = candidates.iloc[labels.index(selected_label)]
+        st.caption(f"Selected record: {selected['date']:%d %b %Y} | Train {selected['train']} | Station {selected['station']}")
+        st.caption("Existing schedule, history, identity, and network features are passed unchanged to the model. The target delay is excluded.")
+        run_prediction = st.button("Run arrival estimate", type="primary", width="stretch")
+
+    if run_prediction:
+        feature_row = pd.DataFrame([selected[get_artifact()["feature_names"]].to_dict()])
         prediction = float(predict_arrival_delay(feature_row, get_artifact()).iloc[0])
         st.session_state["last_prediction"] = prediction
     if "last_prediction" in st.session_state:
         prediction = st.session_state["last_prediction"]
         hours = abs(prediction) / 60
-        st.success("Prediction generated from a valid saved feature record.")
-        p1, p2 = st.columns(2)
-        with p1: st.metric("Predicted arrival delay", f"{prediction:.1f} minutes")
-        with p2: st.metric("Equivalent duration", f"{hours:.2f} hours")
+        st.markdown('<div class="section-kicker" style="margin-top:1.35rem">Step 2: Model estimate</div>', unsafe_allow_html=True)
+        st.success("Estimate generated from the selected saved feature record.")
+        p1, p2 = st.columns([1.2, 1])
+        with p1:
+            st.metric("Predicted arrival delay", f"{prediction:.1f} min")
+        with p2:
+            st.metric("Equivalent duration", f"{hours:.2f} hr")
         if prediction <= 15:
-            st.info("The model estimate is close to on-time operation.")
+            st.info("The estimate is close to on-time operation.")
         elif prediction <= 60:
-            st.warning("The model estimates a moderate delay.")
+            st.warning("The estimate indicates a moderate delay.")
         else:
-            st.error("The model estimates a substantial delay.")
-    st.divider()
-    st.subheader("Production readiness boundary")
-    st.write("A production prediction form needs a feature service that receives the current timetable and a cutoff time, looks up static network attributes, and computes strictly prior history without using same-day labels. That service is outside the current repository scope.")
-
+            st.error("The estimate indicates a substantial delay.")
+    with st.expander("Why can I only choose saved services?", expanded=False):
+        st.write("A production prediction form needs a feature service that receives a timetable and prediction cutoff, looks up static network attributes, and computes strictly prior history. The current project does not provide that service, so the app avoids inventing missing history.")
 
 def render_performance() -> None:
     st.markdown('<div class="eyebrow">Model performance</div>', unsafe_allow_html=True)
@@ -403,14 +432,11 @@ def render_explainability() -> None:
 def main() -> None:
     _inject_css()
     with st.sidebar:
-        st.markdown("### 🚆 Railway\n**Delay Intelligence**")
-        st.caption("Validated v2 research interface")
-        page = st.radio("Navigate", ["Overview", "Prediction", "Model Performance", "Network Analysis", "Explainability"], label_visibility="collapsed")
+        st.markdown('<div class="brand-mark"><div class="brand-icon" aria-hidden="true">R</div><div><div class="brand-name">Railway Intelligence</div><div class="brand-sub">Arrival delay research app</div></div></div>', unsafe_allow_html=True)
+        st.markdown('<div class="nav-label">Explore</div>', unsafe_allow_html=True)
+        page = st.radio("Navigate", ["Prediction", "Overview", "Model Performance", "Network Analysis", "Explainability"], label_visibility="collapsed", help="Choose a project page. Prediction is first for quick access.")
         st.divider()
-        st.markdown("**Model status**")
-        st.success("Loaded and verified")
-        st.caption("Random Forest · complete v2 features")
-        st.caption("No live retraining · no test labels used")
+        st.markdown('<div class="sidebar-status"><strong>Model ready</strong>Random Forest | complete v2 features<br>Saved model | no live retraining</div>', unsafe_allow_html=True)
     if page == "Overview":
         render_home()
     elif page == "Prediction":
