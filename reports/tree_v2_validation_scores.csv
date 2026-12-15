@@ -1,0 +1,5 @@
+model,candidate,parameters,mae_minutes,rmse_minutes,r2,fit_rows,validation_rows
+Random Forest,rf_compact,"{""max_depth"": 12, ""max_features"": 0.8, ""min_samples_leaf"": 15, ""n_estimators"": 20}",29.728083109116678,69.76097503098767,0.3040918820874199,150000,217045
+Random Forest,rf_existing_v2,"{""max_depth"": 14, ""max_features"": 0.8, ""min_samples_leaf"": 10, ""n_estimators"": 30}",29.775018473750052,70.15910151916329,0.2961261090944868,150000,217045
+HistGradientBoosting,hgb_60_iter,"{""l2_regularization"": 1.0, ""learning_rate"": 0.08, ""max_iter"": 60, ""max_leaf_nodes"": 31}",29.93582590983865,70.31496959664435,0.2929951300102632,150000,217045
+HistGradientBoosting,hgb_100_iter,"{""l2_regularization"": 1.0, ""learning_rate"": 0.08, ""max_iter"": 100, ""max_leaf_nodes"": 31}",30.463341254052466,71.48571992744263,0.2692557457361887,150000,217045

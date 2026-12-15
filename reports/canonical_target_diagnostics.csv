@@ -1,0 +1,11 @@
+diagnostic,value
+usable_rows,1282325.0
+negative_arrival_delay_rows,0.0
+zero_arrival_delay_rows,458792.0
+positive_arrival_delay_rows,823533.0
+actual_clock_earlier_than_scheduled_rows,26049.0
+delay_matches_clock_difference_mod_24h_rows,1223063.0
+delay_mismatch_mod_24h_rows,59262.0
+arrival_delay_over_24h_rows,185.0
+maximum_arrival_delay_minutes,4336.0
+duplicate_train_date_station_keys,0.0

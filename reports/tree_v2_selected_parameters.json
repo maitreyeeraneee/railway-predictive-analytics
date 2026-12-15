@@ -1,0 +1,59 @@
+{
+  "selection_metric": "validation MAE only",
+  "validation_fit_dates": [
+    "2024-09-01",
+    "2024-09-18"
+  ],
+  "validation_dates": [
+    "2024-09-19",
+    "2024-09-23"
+  ],
+  "final_fit_dates": [
+    "2024-09-01",
+    "2024-09-23"
+  ],
+  "test_dates": [
+    "2024-09-24",
+    "2024-09-30"
+  ],
+  "validation_fit_rows": 150000,
+  "validation_rows": 217045,
+  "final_fit_rows": 150000,
+  "test_rows": 300392,
+  "selected": {
+    "HistGradientBoosting": {
+      "candidate": "hgb_60_iter",
+      "parameters": {
+        "l2_regularization": 1.0,
+        "learning_rate": 0.08,
+        "max_iter": 60,
+        "max_leaf_nodes": 31
+      },
+      "validation_mae_minutes": 29.93582590983865,
+      "validation_rmse_minutes": 70.31496959664435,
+      "validation_r2": 0.2929951300102632,
+      "test_metrics": {
+        "mae_minutes": 28.149467223545425,
+        "rmse_minutes": 63.5464698884772,
+        "r2": 0.2975286112959622
+      }
+    },
+    "Random Forest": {
+      "candidate": "rf_compact",
+      "parameters": {
+        "max_depth": 12,
+        "max_features": 0.8,
+        "min_samples_leaf": 15,
+        "n_estimators": 20
+      },
+      "validation_mae_minutes": 29.728083109116678,
+      "validation_rmse_minutes": 69.76097503098767,
+      "validation_r2": 0.3040918820874199,
+      "test_metrics": {
+        "mae_minutes": 27.22855525515335,
+        "rmse_minutes": 62.81124122833933,
+        "r2": 0.3136896756330567
+      }
+    }
+  }
+}

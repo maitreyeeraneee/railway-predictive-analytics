@@ -1,0 +1,8 @@
+source,model,configuration,selected_parameters,mae_minutes,rmse_minutes,r2,test_rows
+tuned_ridge_v2,Tuned Ridge,complete,alpha=100,27.646041409915878,63.13905630797616,0.3065072042222917,300392
+existing_v2_complete,Training median baseline,complete,previous saved v2 settings,29.196137047591147,79.09136766592184,-0.0881880486605322,300392
+existing_v2_complete,Ridge,complete,previous saved v2 settings,29.974349439787602,64.42439071626113,0.2779846666591659,300392
+existing_v2_complete,Histogram gradient boosting,complete,previous saved v2 settings,28.149467223545425,63.5464698884772,0.2975286112959622,300392
+existing_v2_complete,Random forest,complete,previous saved v2 settings,27.166969861658075,62.95602638561257,0.3105220237428731,300392
+v2_tuned_once_on_test,HistGradientBoosting,complete,"{""l2_regularization"": 1.0, ""learning_rate"": 0.08, ""max_iter"": 60, ""max_leaf_nodes"": 31}",28.149467223545425,63.5464698884772,0.2975286112959622,300392
+v2_tuned_once_on_test,Random Forest,complete,"{""max_depth"": 12, ""max_features"": 0.8, ""min_samples_leaf"": 15, ""n_estimators"": 20}",27.22855525515335,62.81124122833933,0.3136896756330567,300392

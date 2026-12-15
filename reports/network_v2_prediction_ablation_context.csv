@@ -1,0 +1,3 @@
+comparison,mae_minutes,rmse_minutes,r2
+Ridge complete_without_interactions minus combined_non_network,29.909518576177224,64.39193500017716,0.27871195710729635
+Ridge combined_non_network,30.450646103100173,64.45082613187722,0.2773920125054482

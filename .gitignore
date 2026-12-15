@@ -36,3 +36,5 @@ data/processed/*.csv
 data/raw/Indian-Railway-Network-and-Delays/train_delays_Sep2024.json
 data/raw/Indian-Railway-Network-and-Delays/train_routes_delays_Sep2024.csv
 reports/advanced_model_predictions.csv
+
+data/processed/railway_features_v2.csv.gz

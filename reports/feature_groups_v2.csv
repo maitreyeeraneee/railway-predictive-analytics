@@ -1,0 +1,65 @@
+feature_group,feature,availability,rationale
+schedule_calendar,scheduled_hour_sin,scheduled/static,Known timetable and calendar context; time values use cyclical encodings.
+schedule_calendar,scheduled_hour_cos,scheduled/static,Known timetable and calendar context; time values use cyclical encodings.
+schedule_calendar,scheduled_minute_sin,scheduled/static,Known timetable and calendar context; time values use cyclical encodings.
+schedule_calendar,scheduled_minute_cos,scheduled/static,Known timetable and calendar context; time values use cyclical encodings.
+schedule_calendar,day_of_week_sin,scheduled/static,Known timetable and calendar context; time values use cyclical encodings.
+schedule_calendar,day_of_week_cos,scheduled/static,Known timetable and calendar context; time values use cyclical encodings.
+schedule_calendar,is_weekend,scheduled/static,Known timetable and calendar context; time values use cyclical encodings.
+schedule_calendar,day_of_month_sin,scheduled/static,Known timetable and calendar context; time values use cyclical encodings.
+schedule_calendar,day_of_month_cos,scheduled/static,Known timetable and calendar context; time values use cyclical encodings.
+schedule_calendar,day_of_year_sin,scheduled/static,Known timetable and calendar context; time values use cyclical encodings.
+schedule_calendar,day_of_year_cos,scheduled/static,Known timetable and calendar context; time values use cyclical encodings.
+schedule_calendar,scheduled_time_of_day,scheduled/static,Known timetable and calendar context; time values use cyclical encodings.
+train_station_identity,train,scheduled/static,Train and station identifiers known from the scheduled service.
+train_station_identity,station,scheduled/static,Train and station identifiers known from the scheduled service.
+historical_delays,station_previous_mean,strictly prior observed dates,"Shifted previous observed station, train, and train-station days; missing values remain NaN with availability indicators."
+historical_delays,station_previous_median,strictly prior observed dates,"Shifted previous observed station, train, and train-station days; missing values remain NaN with availability indicators."
+historical_delays,station_previous_std,strictly prior observed dates,"Shifted previous observed station, train, and train-station days; missing values remain NaN with availability indicators."
+historical_delays,station_previous_on_time_rate,strictly prior observed dates,"Shifted previous observed station, train, and train-station days; missing values remain NaN with availability indicators."
+historical_delays,station_previous_observation_count,strictly prior observed dates,"Shifted previous observed station, train, and train-station days; missing values remain NaN with availability indicators."
+historical_delays,station_rolling_3d_mean,strictly prior observed dates,"Shifted previous observed station, train, and train-station days; missing values remain NaN with availability indicators."
+historical_delays,station_rolling_7d_mean,strictly prior observed dates,"Shifted previous observed station, train, and train-station days; missing values remain NaN with availability indicators."
+historical_delays,station_rolling_7d_median,strictly prior observed dates,"Shifted previous observed station, train, and train-station days; missing values remain NaN with availability indicators."
+historical_delays,station_rolling_7d_on_time_rate,strictly prior observed dates,"Shifted previous observed station, train, and train-station days; missing values remain NaN with availability indicators."
+historical_delays,station_rolling_7d_std,strictly prior observed dates,"Shifted previous observed station, train, and train-station days; missing values remain NaN with availability indicators."
+historical_delays,station_rolling_7d_observation_count,strictly prior observed dates,"Shifted previous observed station, train, and train-station days; missing values remain NaN with availability indicators."
+historical_delays,station_prior_observed_days,strictly prior observed dates,"Shifted previous observed station, train, and train-station days; missing values remain NaN with availability indicators."
+historical_delays,has_station_history,strictly prior observed dates,"Shifted previous observed station, train, and train-station days; missing values remain NaN with availability indicators."
+historical_delays,train_previous_mean,strictly prior observed dates,"Shifted previous observed station, train, and train-station days; missing values remain NaN with availability indicators."
+historical_delays,train_previous_median,strictly prior observed dates,"Shifted previous observed station, train, and train-station days; missing values remain NaN with availability indicators."
+historical_delays,train_previous_std,strictly prior observed dates,"Shifted previous observed station, train, and train-station days; missing values remain NaN with availability indicators."
+historical_delays,train_previous_on_time_rate,strictly prior observed dates,"Shifted previous observed station, train, and train-station days; missing values remain NaN with availability indicators."
+historical_delays,train_previous_observation_count,strictly prior observed dates,"Shifted previous observed station, train, and train-station days; missing values remain NaN with availability indicators."
+historical_delays,train_rolling_3d_mean,strictly prior observed dates,"Shifted previous observed station, train, and train-station days; missing values remain NaN with availability indicators."
+historical_delays,train_rolling_7d_mean,strictly prior observed dates,"Shifted previous observed station, train, and train-station days; missing values remain NaN with availability indicators."
+historical_delays,train_rolling_7d_median,strictly prior observed dates,"Shifted previous observed station, train, and train-station days; missing values remain NaN with availability indicators."
+historical_delays,train_rolling_7d_on_time_rate,strictly prior observed dates,"Shifted previous observed station, train, and train-station days; missing values remain NaN with availability indicators."
+historical_delays,train_rolling_7d_std,strictly prior observed dates,"Shifted previous observed station, train, and train-station days; missing values remain NaN with availability indicators."
+historical_delays,train_rolling_7d_observation_count,strictly prior observed dates,"Shifted previous observed station, train, and train-station days; missing values remain NaN with availability indicators."
+historical_delays,train_prior_observed_days,strictly prior observed dates,"Shifted previous observed station, train, and train-station days; missing values remain NaN with availability indicators."
+historical_delays,has_train_history,strictly prior observed dates,"Shifted previous observed station, train, and train-station days; missing values remain NaN with availability indicators."
+historical_delays,train_station_previous_mean,strictly prior observed dates,"Shifted previous observed station, train, and train-station days; missing values remain NaN with availability indicators."
+historical_delays,train_station_previous_median,strictly prior observed dates,"Shifted previous observed station, train, and train-station days; missing values remain NaN with availability indicators."
+historical_delays,train_station_previous_on_time_rate,strictly prior observed dates,"Shifted previous observed station, train, and train-station days; missing values remain NaN with availability indicators."
+historical_delays,train_station_previous_observation_count,strictly prior observed dates,"Shifted previous observed station, train, and train-station days; missing values remain NaN with availability indicators."
+historical_delays,train_station_rolling_3d_mean,strictly prior observed dates,"Shifted previous observed station, train, and train-station days; missing values remain NaN with availability indicators."
+historical_delays,train_station_rolling_7d_mean,strictly prior observed dates,"Shifted previous observed station, train, and train-station days; missing values remain NaN with availability indicators."
+historical_delays,train_station_rolling_7d_median,strictly prior observed dates,"Shifted previous observed station, train, and train-station days; missing values remain NaN with availability indicators."
+historical_delays,train_station_rolling_7d_on_time_rate,strictly prior observed dates,"Shifted previous observed station, train, and train-station days; missing values remain NaN with availability indicators."
+historical_delays,train_station_rolling_7d_observation_count,strictly prior observed dates,"Shifted previous observed station, train, and train-station days; missing values remain NaN with availability indicators."
+historical_delays,train_station_prior_observed_days,strictly prior observed dates,"Shifted previous observed station, train, and train-station days; missing values remain NaN with availability indicators."
+historical_delays,has_train_station_history,strictly prior observed dates,"Shifted previous observed station, train, and train-station days; missing values remain NaN with availability indicators."
+railway_network,degree,scheduled/static,Static graph centrality and component membership from repository network inputs; timestamp provenance is unavailable.
+railway_network,degree_centrality,scheduled/static,Static graph centrality and component membership from repository network inputs; timestamp provenance is unavailable.
+railway_network,weighted_degree,scheduled/static,Static graph centrality and component membership from repository network inputs; timestamp provenance is unavailable.
+railway_network,betweenness,scheduled/static,Static graph centrality and component membership from repository network inputs; timestamp provenance is unavailable.
+railway_network,closeness,scheduled/static,Static graph centrality and component membership from repository network inputs; timestamp provenance is unavailable.
+railway_network,network_component_id,scheduled/static,Static graph centrality and component membership from repository network inputs; timestamp provenance is unavailable.
+railway_network,network_component_size,scheduled/static,Static graph centrality and component membership from repository network inputs; timestamp provenance is unavailable.
+railway_network,network_component_available,scheduled/static,Static graph centrality and component membership from repository network inputs; timestamp provenance is unavailable.
+railway_network,network_centrality_available,scheduled/static,Static graph centrality and component membership from repository network inputs; timestamp provenance is unavailable.
+railway_network,network_weighted_degree_log1p,scheduled/static,Static graph centrality and component membership from repository network inputs; timestamp provenance is unavailable.
+interactions,station_rolling_7d_mean_x_hour_sin,scheduled/static plus strictly prior observed dates,Interactions between prior history and scheduled hour or static station centrality.
+interactions,station_rolling_7d_mean_x_hour_cos,scheduled/static plus strictly prior observed dates,Interactions between prior history and scheduled hour or static station centrality.
+interactions,train_station_rolling_7d_mean_x_degree_centrality,scheduled/static plus strictly prior observed dates,Interactions between prior history and scheduled hour or static station centrality.

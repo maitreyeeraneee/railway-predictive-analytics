@@ -1,0 +1,4 @@
+component_id,station_count,edge_count,is_largest_component
+component_0000,4727,9330,True
+component_0001,6,5,False
+component_0002,2,1,False
