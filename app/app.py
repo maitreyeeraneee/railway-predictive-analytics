@@ -51,15 +51,15 @@ def _inject_css() -> None:
         """
         <style>
         :root { --navy:#071521; --navy2:#0c2435; --panel:#102b3b; --teal:#43ddca; --muted:#9bb2c2; --line:#23485a; }
-        .stApp { background: radial-gradient(ellipse at 78% -5%, rgba(32,112,124,.34), transparent 34%), linear-gradient(145deg,#071521 0%,#091b2a 55%,#06111d 100%); color:#eef8fb; }
+        .stApp { background:linear-gradient(145deg,#071521 0%,#091b2a 60%,#06111d 100%); color:#eef8fb; }
         [data-testid="stSidebar"] { background:linear-gradient(180deg,#06131f 0%,#0a1e2c 58%,#0b2635 100%); border-right:1px solid #1d4657; }
         [data-testid="stSidebar"] * { color:#d9edf2; }
         [data-testid="stSidebar"] [data-testid="stRadio"] label { border:1px solid transparent; border-radius:11px; padding:.48rem .65rem; transition:background .15s ease,border-color .15s ease; }
         [data-testid="stSidebar"] [data-testid="stRadio"] label:hover { background:#12384a; border-color:#245568; }
         [data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) { background:linear-gradient(100deg,rgba(38,125,130,.30),rgba(15,51,67,.66)); border-color:rgba(67,221,202,.44); box-shadow:inset 3px 0 #43ddca; }
         [data-testid="stSidebar"] [data-testid="stRadio"] label p { font-weight:550; }
-        .brand-mark { display:flex; align-items:center; gap:.7rem; padding:.55rem .15rem .9rem; }
-        .brand-icon { display:grid; place-items:center; width:39px; height:39px; border-radius:12px; color:#08202c; background:linear-gradient(145deg,#73efdc,#29bfae); font-size:1.2rem; box-shadow:0 8px 24px rgba(49,215,196,.18); }
+        .brand-mark { display:flex; align-items:center; gap:.65rem; padding:.35rem .15rem .8rem; }
+        .brand-icon { display:grid; place-items:center; width:34px; height:34px; border-radius:10px; color:#08202c; background:#43ddca; font-size:1rem; font-weight:800; }
         .brand-name { color:#f1fbfc; font-weight:700; font-size:1rem; line-height:1.2; }
         .brand-sub { color:#96b5c1; font-size:.76rem; margin-top:.15rem; }
         .nav-label { color:#80a2af; font-size:.68rem; font-weight:750; letter-spacing:.15em; text-transform:uppercase; padding:.55rem .15rem .25rem; }
@@ -69,29 +69,29 @@ def _inject_css() -> None:
         h1 { font-size:clamp(2.1rem,4vw,3.2rem) !important; line-height:1.05 !important; margin-bottom:.6rem !important; }
         h2 { margin-top:1.6rem !important; }
         h3 { color:#d9edf2; }
-        [data-testid="stMainBlockContainer"] { max-width:1420px; padding:2.1rem clamp(1rem,3vw,2.6rem) 3.5rem; }
+        [data-testid="stMainBlockContainer"] { max-width:1420px; padding:2.45rem clamp(1rem,3vw,2.6rem) 3.5rem; }
         [data-testid="stHorizontalBlock"] { gap:1.15rem; }
         .page-meta { color:#9bb2c2; font-size:.9rem; margin-bottom:1.3rem; }
         .eyebrow { color:var(--teal); font-size:.78rem; font-weight:700; letter-spacing:.16em; text-transform:uppercase; }
-        .hero { position:relative; overflow:hidden; padding:clamp(1.65rem,4vw,2.9rem); border:1px solid #245568; border-radius:25px; background:linear-gradient(118deg,rgba(15,55,72,.96),rgba(8,24,39,.85) 64%,rgba(11,42,55,.78)); box-shadow:0 24px 70px rgba(0,0,0,.22); }
-        .hero:after { content:""; position:absolute; width:270px; height:270px; right:-100px; top:-115px; border:1px solid rgba(67,221,202,.13); border-radius:50%; box-shadow:0 0 0 24px rgba(67,221,202,.025),0 0 0 50px rgba(67,221,202,.02); pointer-events:none; }
+        .prediction-eyebrow { margin-top:.35rem; margin-bottom:.35rem; }
+        .hero { position:relative; overflow:hidden; padding:clamp(1.35rem,3vw,2.2rem); border:1px solid #245568; border-radius:18px; background:#0d2a3b; }
         .hero p { color:#b9d1da; max-width:780px; font-size:1.05rem; }
-        .notice { padding:1rem 1.15rem; border-radius:14px; background:linear-gradient(110deg,rgba(16,43,58,.96),rgba(12,34,49,.88)); border:1px solid #1b4858; border-left:4px solid var(--teal); color:#c9e4e8; }
+        .notice { padding:.9rem 1rem; border-radius:12px; background:#102b3a; border:1px solid #1b4858; border-left:3px solid var(--teal); color:#c9e4e8; }
         .prediction-heading { margin:.2rem 0 .45rem; font-size:clamp(1.8rem,3vw,2.55rem); font-weight:730; line-height:1.12; letter-spacing:-.04em; color:#effafa; }
         .prediction-subtitle { color:#a9c1ca; margin:0 0 .65rem; max-width:760px; }
         .section-kicker { color:#43ddca; text-transform:uppercase; letter-spacing:.12em; font-size:.71rem; font-weight:750; margin:0 0 .5rem; }
         [data-testid="stVerticalBlockBorderWrapper"] { border-color:rgba(43,88,105,.78); border-radius:17px; background:linear-gradient(145deg,rgba(13,38,53,.72),rgba(8,27,41,.72)); }
-        .kpi { padding:1.1rem 1.2rem; border:1px solid #245568; border-radius:17px; background:linear-gradient(145deg,rgba(16,43,59,.95),rgba(9,29,44,.94)); min-height:118px; box-shadow:0 12px 32px rgba(0,0,0,.12); }
+        .kpi { padding:1rem 1.1rem; border:1px solid #245568; border-radius:14px; background:#102b3b; min-height:110px; }
         .kpi-label { color:var(--muted); font-size:.78rem; text-transform:uppercase; letter-spacing:.1em; }
         .kpi-value { color:#f2ffff; font-size:1.75rem; font-weight:700; margin-top:.35rem; }
         .kpi-caption { color:#83b6bf; font-size:.78rem; margin-top:.2rem; }
-        div[data-testid="stMetric"] { background:rgba(13,37,56,.86); border:1px solid #245568; padding:1rem; border-radius:16px; }
+        div[data-testid="stMetric"] { background:#102b3b; border:1px solid #245568; padding:.85rem; border-radius:13px; }
         div[data-testid="stButton"] > button[kind="primary"] { background:linear-gradient(135deg,#31d7c4,#159eac); border:0; color:#04141e; font-weight:700; }
         div[data-testid="stButton"] > button { border-radius:10px; min-height:2.7rem; }
         div[data-testid="stDataFrame"] { border:1px solid #21485a; border-radius:12px; overflow:hidden; }
         div[data-baseweb="select"] > div, div[data-baseweb="input"] > div { background:#102b3a; border-color:#245568; }
         .small-muted { color:var(--muted); font-size:.88rem; }
-        .rail-route { display:flex; align-items:center; gap:0; margin-top:1.5rem; max-width:650px; color:#c1d8df; font-size:.76rem; letter-spacing:.03em; }
+        .rail-route { display:flex; align-items:center; gap:0; margin-top:1rem; max-width:650px; color:#c1d8df; font-size:.72rem; letter-spacing:.03em; }
         .rail-stop { display:flex; align-items:center; gap:.45rem; white-space:nowrap; }
         .rail-dot { width:9px; height:9px; border:2px solid var(--teal); border-radius:50%; background:#0c2937; box-shadow:0 0 12px rgba(67,221,202,.35); }
         .rail-track { height:1px; flex:1; min-width:30px; margin:0 .7rem; background:linear-gradient(90deg,#267d82,#43ddca,#267d82); position:relative; }
@@ -256,7 +256,7 @@ def render_home() -> None:
 
 
 def render_prediction() -> None:
-    st.markdown('<div class="eyebrow">Prediction workspace</div><div class="prediction-heading">Estimate an arrival delay</div><p class="prediction-subtitle">Choose a real saved service record, then run the validated model on its existing features.</p>', unsafe_allow_html=True)
+    st.markdown('<div class="eyebrow prediction-eyebrow">Prediction workspace</div><div class="prediction-heading">Estimate an arrival delay</div><p class="prediction-subtitle">Choose a real saved service record, then run the validated model on its existing features.</p>', unsafe_allow_html=True)
     st.markdown('<div class="rail-route" style="margin:.7rem 0 1rem"><span class="rail-stop"><i class="rail-dot"></i>Service</span><span class="rail-track"><i class="rail-train"></i></span><span class="rail-stop"><i class="rail-dot"></i>Estimate</span></div>', unsafe_allow_html=True)
     st.markdown('<div class="notice"><strong>Demonstration mode</strong> | This model requires 64 engineered inputs, including prior delay history and network values. A new service form cannot safely recreate these inputs yet. This demo uses a saved feature record; its actual delay is not shown or used.</div>', unsafe_allow_html=True)
 
