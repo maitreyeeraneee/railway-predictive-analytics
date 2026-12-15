@@ -40,7 +40,7 @@ DEMO_ROWS = 20_000
 
 st.set_page_config(
     page_title="Railway Delay Intelligence",
-    page_icon="🚆",
+    page_icon="R",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -121,7 +121,7 @@ def _read_csv_or_empty(path: Path, **kwargs) -> pd.DataFrame:
         return pd.DataFrame()
 
 
-@st.cache_data(show_spinner="Loading a compact sample of saved v2 feature records…")
+@st.cache_data(show_spinner="Loading a compact sample of saved v2 feature records...")
 def get_demo_records() -> pd.DataFrame:
     manifest = get_artifact()
     usecols = ["row_id", "date", "train", "station", *manifest["feature_names"]]
@@ -160,7 +160,7 @@ def get_canonical_metrics() -> pd.DataFrame:
     return _read_csv_or_empty(CANONICAL_METRICS_PATH)
 
 
-@st.cache_data(show_spinner="Loading saved test predictions…")
+@st.cache_data(show_spinner="Loading saved test predictions...")
 def get_canonical_predictions() -> pd.DataFrame:
     frame = _read_csv_or_empty(CANONICAL_PREDICTIONS_PATH)
     if frame.empty:
