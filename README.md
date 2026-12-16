@@ -23,13 +23,7 @@ Key components include:
 
 ## Visual insights
 
-![Arrival Delay Distribution](reports/arrival_delay_distribution.png)
-
-![Daily Average Delay](reports/daily_average_delay.png)
-
-![Delay Categories](reports/delay_categories.png)
-
-Additional network, error, and explainability visualisations are available in `reports/`.
+The Streamlit app presents verified v2 model, network, and explainability results from saved reports. It does not depend on legacy evaluation plots or datasets.
 
 ## Modelling and evaluation
 
@@ -72,7 +66,7 @@ python src/network_analysis_v2.py
 python src/explainability_v2.py
 ```
 
-Feature-building and evaluation scripts write fixed filenames. Preserve existing reports before deliberately rebuilding them. Older feature and model scripts are retained as historical pipelines; their schemas and sampling rules differ from v2.
+Feature-building and evaluation scripts write fixed filenames. Preserve existing reports before deliberately rebuilding them. The retained pipeline uses v2 schemas and leakage-safe chronological evaluation.
 
 ## Repository structure
 

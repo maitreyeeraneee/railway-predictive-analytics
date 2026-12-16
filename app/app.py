@@ -1,13 +1,8 @@
-"""Streamlit interface for the validated v2 railway delay model.
-
-Run from the repository root with ``streamlit run app/app.py``.
-The prediction page intentionally uses a real saved feature row because the
-repository has no live feature service capable of reconstructing prior-history
-features from only a new train, station, and schedule.
-"""
+"""Simple Streamlit dashboard for the saved railway delay research outputs."""
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -20,90 +15,53 @@ if str(ROOT) not in sys.path:
 
 from src.predict_arrival_delay_v2 import load_model, predict_arrival_delay  # noqa: E402
 
-
+REPORTS = ROOT / "reports"
 FEATURE_PATH = ROOT / "data" / "processed" / "railway_features_v2.csv.gz"
-MANIFEST_PATH = ROOT / "reports" / "final_model_v2_manifest.json"
-METRICS_PATH = ROOT / "reports" / "tree_v2_model_comparison.csv"
-CANONICAL_METRICS_PATH = ROOT / "reports" / "canonical_model_metrics.csv"
-CANONICAL_PREDICTIONS_PATH = ROOT / "reports" / "canonical_test_predictions.csv"
-NETWORK_STATIONS_PATH = ROOT / "reports" / "network_v2_station_connectivity.csv"
-NETWORK_COMPONENTS_PATH = ROOT / "reports" / "network_v2_component_summary.csv"
-NETWORK_CORRELATIONS_PATH = ROOT / "reports" / "network_v2_centrality_delay_correlations.csv"
-NETWORK_GROUPS_PATH = ROOT / "reports" / "network_v2_delay_by_centrality_group.csv"
-NETWORK_TOP_PATH = ROOT / "reports" / "network_v2_top_stations.csv"
-RIDGE_COEFFICIENTS_PATH = ROOT / "reports" / "feature_ablation_v2_resumed_ridge_coefficients.csv"
-ERROR_BANDS_PATH = ROOT / "reports" / "explainability_v2_error_by_delay_band.csv"
-ERROR_CENTRALITY_PATH = ROOT / "reports" / "explainability_v2_error_by_centrality_group.csv"
-PLOT_DIR = ROOT / "reports"
+MANIFEST_PATH = REPORTS / "final_model_v2_manifest.json"
+PLOT_DIR = REPORTS
 DEMO_ROWS = 20_000
 
-
-st.set_page_config(
-    page_title="Railway Delay Intelligence",
-    page_icon="R",
-    layout="wide",
-    initial_sidebar_state="expanded",
-)
+st.set_page_config(page_title="Railway Delay Intelligence", page_icon="R", layout="wide", initial_sidebar_state="expanded")
 
 
-def _inject_css() -> None:
-    st.markdown(
-        """
-        <style>
-        :root { --navy:#071521; --navy2:#0c2435; --panel:#102b3b; --teal:#43ddca; --muted:#9bb2c2; --line:#23485a; }
-        .stApp { background:linear-gradient(145deg,#071521 0%,#091b2a 60%,#06111d 100%); color:#eef8fb; }
-        [data-testid="stSidebar"] { background:linear-gradient(180deg,#06131f 0%,#0a1e2c 58%,#0b2635 100%); border-right:1px solid #1d4657; }
-        [data-testid="stSidebar"] * { color:#d9edf2; }
-        [data-testid="stSidebar"] [data-testid="stRadio"] label { border:1px solid transparent; border-radius:11px; padding:.48rem .65rem; transition:background .15s ease,border-color .15s ease; }
-        [data-testid="stSidebar"] [data-testid="stRadio"] label:hover { background:#12384a; border-color:#245568; }
-        [data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) { background:linear-gradient(100deg,rgba(38,125,130,.30),rgba(15,51,67,.66)); border-color:rgba(67,221,202,.44); box-shadow:inset 3px 0 #43ddca; }
-        [data-testid="stSidebar"] [data-testid="stRadio"] label p { font-weight:550; }
-        .brand-mark { display:flex; align-items:center; gap:.65rem; padding:.35rem .15rem .8rem; }
-        .brand-icon { display:grid; place-items:center; width:34px; height:34px; border-radius:10px; color:#08202c; background:#43ddca; font-size:1rem; font-weight:800; }
-        .brand-name { color:#f1fbfc; font-weight:700; font-size:1rem; line-height:1.2; }
-        .brand-sub { color:#96b5c1; font-size:.76rem; margin-top:.15rem; }
-        .nav-label { color:#80a2af; font-size:.68rem; font-weight:750; letter-spacing:.15em; text-transform:uppercase; padding:.55rem .15rem .25rem; }
-        .sidebar-status { border:1px solid #1e4656; border-radius:13px; padding:.8rem .85rem; background:rgba(8,28,42,.72); color:#b8d0d9; font-size:.8rem; line-height:1.45; }
-        .sidebar-status strong { display:block; color:#dcf5f2; margin-bottom:.18rem; }
-        h1,h2,h3 { letter-spacing:-0.03em; }
-        h1 { font-size:clamp(2.1rem,4vw,3.2rem) !important; line-height:1.05 !important; margin-bottom:.6rem !important; }
-        h2 { margin-top:1.6rem !important; }
-        h3 { color:#d9edf2; }
-        [data-testid="stMainBlockContainer"] { max-width:1420px; padding:2.45rem clamp(1rem,3vw,2.6rem) 3.5rem; }
-        [data-testid="stHorizontalBlock"] { gap:1.15rem; }
-        .page-meta { color:#9bb2c2; font-size:.9rem; margin-bottom:1.3rem; }
-        .eyebrow { color:var(--teal); font-size:.78rem; font-weight:700; letter-spacing:.16em; text-transform:uppercase; }
-        .prediction-eyebrow { margin-top:.35rem; margin-bottom:.35rem; }
-        .hero { position:relative; overflow:hidden; padding:clamp(1.35rem,3vw,2.2rem); border:1px solid #245568; border-radius:18px; background:#0d2a3b; }
-        .hero p { color:#b9d1da; max-width:780px; font-size:1.05rem; }
-        .notice { padding:.9rem 1rem; border-radius:12px; background:#102b3a; border:1px solid #1b4858; border-left:3px solid var(--teal); color:#c9e4e8; }
-        .prediction-heading { margin:.2rem 0 .45rem; font-size:clamp(1.8rem,3vw,2.55rem); font-weight:730; line-height:1.12; letter-spacing:-.04em; color:#effafa; }
-        .prediction-subtitle { color:#a9c1ca; margin:0 0 .65rem; max-width:760px; }
-        .section-kicker { color:#43ddca; text-transform:uppercase; letter-spacing:.12em; font-size:.71rem; font-weight:750; margin:0 0 .5rem; }
-        [data-testid="stVerticalBlockBorderWrapper"] { border-color:rgba(43,88,105,.78); border-radius:17px; background:linear-gradient(145deg,rgba(13,38,53,.72),rgba(8,27,41,.72)); }
-        .kpi { padding:1rem 1.1rem; border:1px solid #245568; border-radius:14px; background:#102b3b; min-height:110px; }
-        .kpi-label { color:var(--muted); font-size:.78rem; text-transform:uppercase; letter-spacing:.1em; }
-        .kpi-value { color:#f2ffff; font-size:1.75rem; font-weight:700; margin-top:.35rem; }
-        .kpi-caption { color:#83b6bf; font-size:.78rem; margin-top:.2rem; }
-        div[data-testid="stMetric"] { background:#102b3b; border:1px solid #245568; padding:.85rem; border-radius:13px; }
-        div[data-testid="stButton"] > button[kind="primary"] { background:linear-gradient(135deg,#31d7c4,#159eac); border:0; color:#04141e; font-weight:700; }
-        div[data-testid="stButton"] > button { border-radius:10px; min-height:2.7rem; }
-        div[data-testid="stDataFrame"] { border:1px solid #21485a; border-radius:12px; overflow:hidden; }
-        div[data-baseweb="select"] > div, div[data-baseweb="input"] > div { background:#102b3a; border-color:#245568; }
-        .small-muted { color:var(--muted); font-size:.88rem; }
-        .rail-route { display:flex; align-items:center; gap:0; margin-top:1rem; max-width:650px; color:#c1d8df; font-size:.72rem; letter-spacing:.03em; }
-        .rail-stop { display:flex; align-items:center; gap:.45rem; white-space:nowrap; }
-        .rail-dot { width:9px; height:9px; border:2px solid var(--teal); border-radius:50%; background:#0c2937; box-shadow:0 0 12px rgba(67,221,202,.35); }
-        .rail-track { height:1px; flex:1; min-width:30px; margin:0 .7rem; background:linear-gradient(90deg,#267d82,#43ddca,#267d82); position:relative; }
-        .rail-train { position:absolute; left:48%; top:-10px; width:24px; height:13px; border-radius:5px 5px 2px 2px; background:#43ddca; box-shadow:0 0 18px rgba(67,221,202,.32); }
-        .rail-train:before { content:""; position:absolute; left:5px; top:3px; width:5px; height:4px; border-radius:1px; background:#0b2937; box-shadow:8px 0 #0b2937; }
-        .rail-train:after { content:""; position:absolute; bottom:-3px; left:4px; width:4px; height:4px; border-radius:50%; background:#d4fffa; box-shadow:12px 0 #d4fffa; }
-        [data-testid="stPlotlyChart"], [data-testid="stVegaLiteChart"], [data-testid="stArrowVegaLiteChart"] { border:1px solid rgba(35,72,90,.75); border-radius:15px; background:rgba(10,30,45,.45); padding:.35rem; }
-        @media(max-width:700px) { [data-testid="stMainBlockContainer"] { padding-top:1rem; } .rail-route { font-size:.68rem; } .rail-track { min-width:18px; margin:0 .4rem; } }
-        </style>
-        """,
-        unsafe_allow_html=True,
-    )
+def _css() -> None:
+    st.markdown("""
+    <style>
+    :root { --navy:#071521; --panel:#102b3b; --teal:#43ddca; --muted:#9bb2c2; --line:#245568; }
+    .stApp { background:linear-gradient(145deg,#071521 0%,#091b2a 60%,#06111d 100%); color:#eef8fb; }
+    [data-testid="stSidebar"] { background:linear-gradient(180deg,#06131f,#0b2635); border-right:1px solid #1d4657; }
+    [data-testid="stSidebar"] * { color:#d9edf2; }
+    [data-testid="stSidebar"] [data-testid="stRadio"] label { border:1px solid transparent; border-radius:11px; padding:.45rem .6rem; }
+    [data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) { background:rgba(38,125,130,.30); border-color:rgba(67,221,202,.44); box-shadow:inset 3px 0 #43ddca; }
+    [data-testid="stMainBlockContainer"] { max-width:1420px; padding:3.2rem clamp(1rem,3vw,2.6rem) 3.5rem; }
+    h1,h2,h3 { letter-spacing:-.03em; } h1 { font-size:clamp(2rem,4vw,3rem)!important; margin-bottom:.35rem!important; }
+    h2 { margin-top:1.45rem!important; } h3 { color:#d9edf2; }
+    .brand { display:flex; gap:.65rem; align-items:center; padding:.3rem .1rem .8rem; }
+    .brand-icon { display:grid; place-items:center; width:34px; height:34px; border-radius:10px; color:#08202c; background:var(--teal); font-weight:800; }
+    .brand-name { color:#f1fbfc; font-weight:700; } .brand-sub { color:#96b5c1; font-size:.76rem; }
+    .eyebrow,.section-kicker { color:var(--teal); font-size:.72rem; font-weight:750; letter-spacing:.14em; text-transform:uppercase; }
+    .eyebrow { margin-bottom:.35rem; } .subtitle,.small-muted { color:var(--muted); }
+    .hero,.notice { border:1px solid var(--line); border-radius:16px; background:#0d2a3b; padding:1.35rem 1.5rem; }
+    .hero p { color:#b9d1da; max-width:820px; font-size:1.02rem; } .notice { padding:.85rem 1rem; color:#c9e4e8; border-left:3px solid var(--teal); }
+    .overview-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; margin-top:1rem; }
+    .info-card { border:1px solid var(--line); border-radius:14px; background:rgba(13,38,53,.72); padding:1rem 1.1rem; }
+    .info-card h3 { margin:.05rem 0 .45rem; font-size:1.05rem; } .info-card p { color:#b9d1da; margin:.2rem 0; line-height:1.5; }
+    .workflow { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.65rem; margin:.75rem 0 1rem; }
+    .workflow-step { border:1px solid var(--line); border-radius:12px; background:#0d2a3b; padding:.8rem; min-height:105px; }
+    .workflow-step span { color:var(--teal); font-weight:800; font-size:.75rem; } .workflow-step strong { display:block; margin:.3rem 0; } .workflow-step small { color:var(--muted); line-height:1.35; }
+    .compare-label { color:var(--teal); font-size:.72rem; font-weight:750; letter-spacing:.12em; text-transform:uppercase; margin-bottom:.35rem; }
+    @media(max-width:800px) { .overview-grid,.workflow { grid-template-columns:1fr; } }
+    [data-testid="stVerticalBlockBorderWrapper"] { border-color:rgba(43,88,105,.78); border-radius:16px; background:rgba(13,38,53,.65); }
+    .kpi { padding:.9rem 1rem; border:1px solid var(--line); border-radius:13px; background:var(--panel); min-height:100px; }
+    .kpi-label { color:var(--muted); font-size:.73rem; text-transform:uppercase; letter-spacing:.09em; } .kpi-value { color:#f2ffff; font-size:1.55rem; font-weight:700; margin-top:.3rem; } .kpi-caption { color:#83b6bf; font-size:.76rem; margin-top:.15rem; }
+    div[data-testid="stMetric"] { background:var(--panel); border:1px solid var(--line); padding:.8rem; border-radius:13px; }
+    div[data-testid="stButton"] > button[kind="primary"] { background:linear-gradient(135deg,#31d7c4,#159eac); border:0; color:#04141e; font-weight:700; }
+    div[data-testid="stButton"] > button { border-radius:10px; min-height:2.6rem; }
+    div[data-testid="stDataFrame"] { border:1px solid rgba(35,72,90,.75); border-radius:13px; overflow:hidden; margin:.55rem 0 1.15rem; }
+    [data-testid="stPlotlyChart"], [data-testid="stVegaLiteChart"] { border:1px solid rgba(35,72,90,.75); border-radius:13px; overflow:hidden; }
+    div[data-baseweb="select"] > div, div[data-baseweb="input"] > div { background:var(--panel); border-color:var(--line); }
+    </style>
+    """, unsafe_allow_html=True)
 
 
 @st.cache_resource(show_spinner=False)
@@ -111,8 +69,8 @@ def get_artifact() -> dict:
     return load_model()
 
 
-def _read_csv_or_empty(path: Path, **kwargs) -> pd.DataFrame:
-    """Read a saved report without taking the whole page down if it is absent."""
+def read_csv(name: str, **kwargs) -> pd.DataFrame:
+    path = REPORTS / name
     if not path.exists():
         return pd.DataFrame()
     try:
@@ -121,332 +79,257 @@ def _read_csv_or_empty(path: Path, **kwargs) -> pd.DataFrame:
         return pd.DataFrame()
 
 
-@st.cache_data(show_spinner="Loading a compact sample of saved v2 feature records...")
-def get_demo_records() -> pd.DataFrame:
-    manifest = get_artifact()
-    usecols = ["row_id", "date", "train", "station", *manifest["feature_names"]]
-    chunks: list[pd.DataFrame] = []
-    rows = 0
-    for chunk in pd.read_csv(FEATURE_PATH, compression="gzip", usecols=usecols, chunksize=10_000):
-        chunks.append(chunk)
-        rows += len(chunk)
-        if rows >= DEMO_ROWS:
-            break
-    frame = pd.concat(chunks, ignore_index=True).head(DEMO_ROWS)
-    frame["date"] = pd.to_datetime(frame["date"], errors="coerce")
-    frame["train"] = frame["train"].astype(str)
-    frame["station"] = frame["station"].astype(str)
-    return frame
-
-
 @st.cache_data(show_spinner=False)
 def get_manifest() -> dict:
-    import json
-    if not MANIFEST_PATH.exists():
-        return {}
     try:
         return json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
 
 
-@st.cache_data(show_spinner=False)
-def get_comparison() -> pd.DataFrame:
-    return _read_csv_or_empty(METRICS_PATH)
-
-
-@st.cache_data(show_spinner=False)
-def get_canonical_metrics() -> pd.DataFrame:
-    return _read_csv_or_empty(CANONICAL_METRICS_PATH)
-
-
-@st.cache_data(show_spinner="Loading saved test predictions...")
-def get_canonical_predictions() -> pd.DataFrame:
-    frame = _read_csv_or_empty(CANONICAL_PREDICTIONS_PATH)
-    if frame.empty:
-        return frame
+@st.cache_data(show_spinner="Loading saved demonstration records...")
+def get_demo_records() -> pd.DataFrame:
+    manifest = get_artifact()
+    cols = ["row_id", "date", "train", "station", *manifest["feature_names"]]
+    parts, rows = [], 0
+    for chunk in pd.read_csv(FEATURE_PATH, compression="gzip", usecols=cols, chunksize=10_000):
+        parts.append(chunk); rows += len(chunk)
+        if rows >= DEMO_ROWS: break
+    frame = pd.concat(parts, ignore_index=True).head(DEMO_ROWS)
     frame["date"] = pd.to_datetime(frame["date"], errors="coerce")
+    frame["train"] = frame["train"].astype(str); frame["station"] = frame["station"].astype(str)
     return frame
 
 
-@st.cache_data(show_spinner=False)
-def get_network_stations() -> pd.DataFrame:
-    return _read_csv_or_empty(NETWORK_STATIONS_PATH)
+def _result_type(row) -> str:
+    text = f"{row.get('model','')} {row.get('source','')} {row.get('configuration','')}".lower()
+    if "baseline" in text: return "Baseline"
+    if "ablation" in text or row.get("family") == "ablation" or str(row.get("configuration", "")).lower() not in ("complete", "canonical", "canonical_features", "baseline", ""): return "Feature experiment"
+    if "tuned" in text or "selected_once" in text or "alpha=100" in text: return "Tuned model"
+    return "Model"
+
+
+def _condition(row) -> str:
+    text = f"{row.get('source','')} {row.get('report','')}".lower()
+    if "feature ablation resumed" in text: return "v2 complete: 64 engineered features"
+    if "canonical" in text: return "Canonical: 20 shared features"
+    if "ablation" in text or row.get("family") == "ablation": return "v2 ablation: feature groups"
+    return "v2 complete: 64 engineered features"
+
+
+def _display_model(row) -> str:
+    """Use stable names so copies of one experiment merge cleanly."""
+    model = str(row.get("model", "")).strip()
+    lowered = model.lower()
+    source = str(row.get("source", "")).lower()
+    if "ridge complete" in lowered or lowered == "ridge (alpha=10)":
+        return "Ridge"
+    if lowered in {"hgb complete", "histgradientboosting", "histogram gradient boosting"}:
+        return "Histogram gradient boosting (tuned)" if "tuned" in source or "selected_once" in source else "Histogram gradient boosting"
+    if lowered in {"random forest complete", "random forest"}:
+        return "Random Forest (tuned)" if "tuned" in source or "selected_once" in source else "Random Forest"
+    return model
 
 
 @st.cache_data(show_spinner=False)
-def get_network_components() -> pd.DataFrame:
-    return _read_csv_or_empty(NETWORK_COMPONENTS_PATH)
-
-
-@st.cache_data(show_spinner=False)
-def get_network_correlations() -> pd.DataFrame:
-    return _read_csv_or_empty(NETWORK_CORRELATIONS_PATH)
-
-
-@st.cache_data(show_spinner=False)
-def get_network_groups() -> pd.DataFrame:
-    return _read_csv_or_empty(NETWORK_GROUPS_PATH)
-
-
-@st.cache_data(show_spinner=False)
-def get_network_top() -> pd.DataFrame:
-    return _read_csv_or_empty(NETWORK_TOP_PATH)
-
-
-@st.cache_data(show_spinner=False)
-def get_ridge_coefficients() -> pd.DataFrame:
-    return _read_csv_or_empty(RIDGE_COEFFICIENTS_PATH)
-
-
-@st.cache_data(show_spinner=False)
-def get_error_bands() -> pd.DataFrame:
-    return _read_csv_or_empty(ERROR_BANDS_PATH)
-
-
-@st.cache_data(show_spinner=False)
-def get_error_centrality() -> pd.DataFrame:
-    return _read_csv_or_empty(ERROR_CENTRALITY_PATH)
+def all_model_results() -> pd.DataFrame:
+    """Combine reports and keep one row per condition/model/experiment."""
+    frames = []
+    sources = [("Canonical evaluation", "canonical_model_metrics.csv", "canonical"), ("v2 tree comparison", "tree_v2_model_comparison.csv", "v2"), ("v2 Ridge comparison", "ridge_v2_model_comparison.csv", "v2"), ("Feature ablation", "feature_ablation_v2_ridge_only_comparison.csv", "ablation"), ("Feature ablation resumed", "feature_ablation_v2_resumed_metrics.csv", "v2"), ("Explainability comparison", "explainability_v2_model_comparison.csv", "v2"), ("Explainability summary", "explainability_v2_performance_summary.csv", "v2")]
+    for report, filename, family in sources:
+        frame = read_csv(filename)
+        if frame.empty or "model" not in frame.columns: continue
+        frame = frame.copy(); frame["report"] = report; frame["family"] = family; frame["report_file"] = filename
+        for col in ["source", "configuration", "selected_parameters", "alpha"]:
+            if col not in frame: frame[col] = ""
+        frames.append(frame)
+    if not frames: return pd.DataFrame()
+    result = pd.concat(frames, ignore_index=True, sort=False)
+    for col in ["mae_minutes", "rmse_minutes", "r2", "test_rows"]: result[col] = pd.to_numeric(result[col], errors="coerce")
+    result["result_type"] = result.apply(_result_type, axis=1)
+    result["condition"] = result.apply(_condition, axis=1)
+    result["model"] = result.apply(_display_model, axis=1)
+    result["configuration"] = result["configuration"].fillna("").astype(str)
+    # Canonical reports use both blank and canonical_features labels for the
+    # same setup; baseline/complete copies in other reports are also merged.
+    result["setup_key"] = result.apply(lambda r: "canonical" if r["condition"].startswith("Canonical") else ("complete" if r["condition"].startswith("v2 complete") and r["result_type"] != "Baseline" else ("baseline" if r["result_type"] == "Baseline" else r["configuration"])), axis=1)
+    result["experiment_key"] = result["condition"] + " | " + result["result_type"] + " | " + result["model"] + " | " + result["setup_key"]
+    result = result.groupby("experiment_key", sort=False, dropna=False).agg({
+        "condition":"first", "result_type":"first", "model":"first", "configuration":"first",
+        "source": lambda s: ", ".join(dict.fromkeys(str(x) for x in s if str(x) not in ("", "nan"))),
+        "mae_minutes":"first", "rmse_minutes":"first", "r2":"first", "test_rows":"first",
+        "report": lambda s: ", ".join(dict.fromkeys(s)), "report_file": lambda s: ", ".join(dict.fromkeys(s)),
+        "selected_parameters":"first", "alpha":"first", "family":"first", "setup_key":"first",
+    }).reset_index()
+    return result
 
 
 def kpi(label: str, value: str, caption: str) -> None:
-    st.markdown(
-        f'<div class="kpi"><div class="kpi-label">{label}</div><div class="kpi-value">{value}</div><div class="kpi-caption">{caption}</div></div>',
-        unsafe_allow_html=True,
-    )
+    st.markdown(f'<div class="kpi"><div class="kpi-label">{label}</div><div class="kpi-value">{value}</div><div class="kpi-caption">{caption}</div></div>', unsafe_allow_html=True)
 
 
-def render_home() -> None:
-    manifest = get_manifest()
-    if not manifest or "metrics_reference" not in manifest:
-        st.error("The saved model manifest is unavailable. Restore reports/final_model_v2_manifest.json to view verified metrics.")
-        return
-    metrics = manifest["metrics_reference"]
-    st.markdown(
-        '<div class="hero"><div class="eyebrow">Railway delay intelligence</div><h1>Make arrival uncertainty visible.</h1><p>A validated Random Forest trained on leakage-safe historical, calendar, identity, and network features from September 2024 railway service data.</p><div class="rail-route"><span class="rail-stop"><i class="rail-dot"></i>Schedule</span><span class="rail-track"><i class="rail-train"></i></span><span class="rail-stop"><i class="rail-dot"></i>Arrival estimate</span></div></div>',
-        unsafe_allow_html=True,
-    )
-    st.write("")
+def page_intro(kicker: str, title: str, text: str) -> None:
+    st.markdown(f'<div class="eyebrow">{kicker}</div>', unsafe_allow_html=True); st.title(title); st.markdown(f'<p class="subtitle">{text}</p>', unsafe_allow_html=True)
+
+
+def takeaway(text: str) -> None:
+    st.markdown(f'<div class="notice"><strong>Takeaway</strong> · {text}</div>', unsafe_allow_html=True)
+
+
+def render_overview() -> None:
+    manifest, results = get_manifest(), all_model_results()
+    metrics = manifest.get("metrics_reference", {})
+    feature_count = len(manifest.get("feature_names", []))
+    st.markdown('<div class="eyebrow">Project overview</div>', unsafe_allow_html=True)
+    st.title("Railway arrival delay prediction")
+    st.markdown('<p class="subtitle">A research project using September 2024 Indian Railway service records to estimate arrival delay in minutes.</p>', unsafe_allow_html=True)
+    st.markdown('<div class="hero"><h3>In one sentence</h3><p>The project turns timetable, train, station, prior-delay, and network information into a saved model that estimates how late a service may arrive.</p></div>', unsafe_allow_html=True)
+
+    st.subheader("Project at a glance")
     cols = st.columns(4)
-    with cols[0]: kpi("Model", "Random Forest", "v2 complete feature set")
-    with cols[1]: kpi("Test MAE", f"{metrics['mae_minutes']:.2f} min", "September 24–30 holdout")
-    with cols[2]: kpi("RMSE", f"{metrics['rmse_minutes']:.2f} min", "same saved test rows")
-    with cols[3]: kpi("R²", f"{metrics['r2']:.3f}", "chronological evaluation")
-    st.write("")
-    left, right = st.columns([1.1, .9])
-    with left:
-        st.subheader("What this model knows")
-        st.markdown("""
-        - Scheduled time and calendar context
-        - Train and station identity
-        - Strictly prior station, train, and train-station delay history
-        - Static railway connectivity and centrality
-        """)
-        st.info("The model was selected using September 19–23 validation MAE, then evaluated once on September 24–30. No test result was used for selection.")
-    with right:
-        st.subheader("Evaluation snapshot")
-        comparison = get_comparison()
-        if comparison.empty:
-            st.warning("The saved model comparison report is unavailable.")
-            return
-        table = comparison.loc[comparison["source"].eq("v2_tuned_once_on_test"), ["model", "mae_minutes", "rmse_minutes", "r2"]].copy()
-        table.columns = ["Model", "MAE (min)", "RMSE (min)", "R²"]
-        st.dataframe(table, hide_index=True, width="stretch")
-    st.caption("Research artifact: one month of data and one week of holdout testing. See reports/FINAL_PROJECT_REPORT.md for limitations.")
+    with cols[0]: kpi("Records", "1,282,325", "usable service rows")
+    with cols[1]: kpi("Period", "1–30 Sep 2024", "one month of data")
+    with cols[2]: kpi("Final inputs", str(feature_count), "engineered features")
+    with cols[3]: kpi("Final model", manifest.get("model_name", "Random Forest"), f"MAE {metrics.get('mae_minutes', 0):.1f} min")
+
+    st.markdown('<div class="overview-grid"><div class="info-card"><h3>Problem</h3><p>Railway delays vary by service, station, timetable, and recent operating history. The goal is to estimate arrival delay early enough to make that uncertainty visible.</p></div><div class="info-card"><h3>Dataset</h3><p><strong>Source:</strong> train_routes_delays_Sep2024.csv<br><strong>Coverage:</strong> 1,282,325 rows from 1–30 September 2024<br><strong>Target:</strong> supplied arrival delay in minutes.</p></div></div>', unsafe_allow_html=True)
+
+    st.subheader("Project workflow")
+    st.markdown('<div class="workflow"><div class="workflow-step"><span>01 · Raw data</span><strong>Service records</strong><small>Train, station, schedule, actual arrival, and delay fields.</small></div><div class="workflow-step"><span>02 · Features</span><strong>Context added</strong><small>Calendar, prior delay history, identities, and network measures.</small></div><div class="workflow-step"><span>03 · Evaluation</span><strong>Chronological test</strong><small>Train on 1–23 Sep; test on 24–30 Sep.</small></div><div class="workflow-step"><span>04 · Prediction</span><strong>Saved model</strong><small>Final Random Forest returns an estimated delay in minutes.</small></div></div>', unsafe_allow_html=True)
+
+    st.subheader("Key findings")
+    findings = st.columns(3)
+    with findings[0]:
+        st.markdown('<div class="info-card"><h3>Final saved result</h3><p>The selected Random Forest reached <strong>27.23 min MAE</strong>, <strong>62.81 min RMSE</strong>, and <strong>R² 0.314</strong> on the saved v2 test evaluation.</p></div>', unsafe_allow_html=True)
+    with findings[1]:
+        st.markdown('<div class="info-card"><h3>History mattered most</h3><p>In the Ridge ablation, historical-delay features reached <strong>28.04 min MAE</strong>. Network-only features reached <strong>37.99 min MAE</strong>.</p></div>', unsafe_allow_html=True)
+    with findings[2]:
+        st.markdown('<div class="info-card"><h3>Hard cases remain</h3><p>Very large delays were the hardest to predict. The saved error report has its largest average error in the <strong>over-720-minute</strong> group.</p></div>', unsafe_allow_html=True)
+
+    st.subheader("What I started with vs what I achieved")
+    st.caption("This comparison stays within the v2 evaluation family: the same 300,392-row test period is used for both rows.")
+    compare = pd.DataFrame([
+        {"Stage":"Started with · training-median baseline", "Data / approach":"One constant value from training data", "Features":"0 engineered inputs", "MAE (min)":29.196, "RMSE (min)":79.091, "R²":-0.088},
+        {"Stage":"Achieved · selected Random Forest", "Data / approach":"Chronological model with prior history and network context", "Features":f"{feature_count} engineered inputs", "MAE (min)":27.229, "RMSE (min)":62.811, "R²":0.314},
+    ])
+    st.dataframe(compare, hide_index=True, width="stretch")
+
+    st.subheader("Limitations")
+    st.markdown('<div class="notice">This is a saved research model, not a live forecast. The current demo uses pre-engineered historical records; prior-day label availability, delay-label semantics, the static network snapshot, and future-season performance are not fully verified.</div>', unsafe_allow_html=True)
+    if not results.empty: st.caption(f"Model Performance audits {len(results)} saved result rows across the project reports. Use that tab for the full comparison and evaluation conditions.")
 
 
 def render_prediction() -> None:
-    st.markdown('<div class="eyebrow prediction-eyebrow">Prediction workspace</div><div class="prediction-heading">Estimate an arrival delay</div><p class="prediction-subtitle">Choose a real saved service record, then run the validated model on its existing features.</p>', unsafe_allow_html=True)
-    st.markdown('<div class="rail-route" style="margin:.7rem 0 1rem"><span class="rail-stop"><i class="rail-dot"></i>Service</span><span class="rail-track"><i class="rail-train"></i></span><span class="rail-stop"><i class="rail-dot"></i>Estimate</span></div>', unsafe_allow_html=True)
-    st.markdown('<div class="notice"><strong>Demonstration mode</strong> | This model requires 64 engineered inputs, including prior delay history and network values. A new service form cannot safely recreate these inputs yet. This demo uses a saved feature record; its actual delay is not shown or used.</div>', unsafe_allow_html=True)
-
+    page_intro("Prediction", "Estimate an arrival delay", "Choose a saved service record. The estimate is the model's predicted delay in minutes.")
+    st.markdown('<div class="notice"><strong>Demo mode</strong> · This project does not yet have a live form for rebuilding prior-history features. Choose one of the saved records below; the actual delay is hidden from the model.</div>', unsafe_allow_html=True)
     records = get_demo_records()
-    trains = sorted(records["train"].unique().tolist())
     with st.container(border=True):
-        st.markdown('<div class="section-kicker">Step 1: Select a saved service</div>', unsafe_allow_html=True)
-        train_col, station_col, record_col = st.columns([1, 1, 1.25], gap="medium")
-        with train_col:
-            train = st.selectbox("Train", trains, help="Train identifiers available in the saved v2 demonstration sample.")
-        train_rows = records.loc[records["train"].eq(train)]
-        stations = sorted(train_rows["station"].unique().tolist())
-        with station_col:
-            station = st.selectbox("Station", stations, help="Stations observed for the selected train in the saved v2 sample.")
-        candidates = train_rows.loc[train_rows["station"].eq(station)].sort_values(["date", "row_id"])
-        labels = [f"{row.date:%Y-%m-%d} | record {int(row.row_id)}" for row in candidates.itertuples()]
-        with record_col:
-            selected_label = st.selectbox("Service date", labels, help="Choose a real feature record from the saved demonstration sample.")
-        selected = candidates.iloc[labels.index(selected_label)]
-        st.caption(f"Selected record: {selected['date']:%d %b %Y} | Train {selected['train']} | Station {selected['station']}")
-        st.caption("Existing schedule, history, identity, and network features are passed unchanged to the model. The target delay is excluded.")
-        run_prediction = st.button("Run arrival estimate", type="primary", width="stretch")
-
-    if run_prediction:
-        feature_row = pd.DataFrame([selected[get_artifact()["feature_names"]].to_dict()])
-        prediction = float(predict_arrival_delay(feature_row, get_artifact()).iloc[0])
-        st.session_state["last_prediction"] = prediction
+        st.markdown('<div class="section-kicker">1 · Choose a saved service</div>', unsafe_allow_html=True); a,b,c = st.columns([1,1,1.25])
+        with a: train = st.selectbox("Train", sorted(records.train.unique()))
+        train_rows = records[records.train.eq(train)]
+        with b: station = st.selectbox("Station", sorted(train_rows.station.unique()))
+        candidates = train_rows[train_rows.station.eq(station)].sort_values(["date","row_id"])
+        labels = [f"{r.date:%d %b %Y} · record {int(r.row_id)}" for r in candidates.itertuples()]
+        with c: selected_label = st.selectbox("Service record", labels)
+        selected = candidates.iloc[labels.index(selected_label)]; st.caption(f"Selected: Train {selected.train} · {selected.station} · {selected.date:%d %b %Y}")
+        run = st.button("Get delay estimate", type="primary", width="stretch")
+    if run:
+        row = pd.DataFrame([selected[get_artifact()["feature_names"]].to_dict()]); st.session_state["last_prediction"] = float(predict_arrival_delay(row, get_artifact()).iloc[0])
     if "last_prediction" in st.session_state:
-        prediction = st.session_state["last_prediction"]
-        hours = abs(prediction) / 60
-        st.markdown('<div class="section-kicker" style="margin-top:1.35rem">Step 2: Model estimate</div>', unsafe_allow_html=True)
-        st.success("Estimate generated from the selected saved feature record.")
-        p1, p2 = st.columns([1.2, 1])
-        with p1:
-            st.metric("Predicted arrival delay", f"{prediction:.1f} min")
-        with p2:
-            st.metric("Equivalent duration", f"{hours:.2f} hr")
-        if prediction <= 15:
-            st.info("The estimate is close to on-time operation.")
-        elif prediction <= 60:
-            st.warning("The estimate indicates a moderate delay.")
-        else:
-            st.error("The estimate indicates a substantial delay.")
-    with st.expander("Why can I only choose saved services?", expanded=False):
-        st.write("A production prediction form needs a feature service that receives a timetable and prediction cutoff, looks up static network attributes, and computes strictly prior history. The current project does not provide that service, so the app avoids inventing missing history.")
+        prediction = st.session_state["last_prediction"]; st.markdown('<div class="section-kicker" style="margin-top:1.25rem">2 · Read the result</div>', unsafe_allow_html=True); a,b = st.columns(2)
+        with a: st.metric("Predicted delay", f"{prediction:.1f} min")
+        with b: st.metric("Plain meaning", "Near on time" if prediction <= 15 else "Moderate delay" if prediction <= 60 else "Large delay")
+        if prediction <= 15: st.success("The estimate is close to on time.")
+        elif prediction <= 60: st.warning("The estimate suggests a moderate delay.")
+        else: st.error("The estimate suggests a substantial delay.")
+    takeaway("Use this page as a demonstration of the saved model. It is not a live operational forecast service.")
+
 
 def render_performance() -> None:
-    st.markdown('<div class="eyebrow">Model performance</div>', unsafe_allow_html=True)
-    st.title("Compare the validated experiments")
-    st.caption("Saved chronological evaluation outputs are reused as-is. The canonical and v2 experiments have different feature schemas and training conditions, so use the source filter when making direct comparisons.")
-    comparison = get_comparison().copy()
-    if comparison.empty:
-        st.warning("No saved model comparison report is available. Expected reports/tree_v2_model_comparison.csv.")
-        return
-    sources = sorted(comparison["source"].dropna().unique().tolist())
-    selected_sources = st.multiselect("Evaluation source", sources, default=["v2_tuned_once_on_test"] if "v2_tuned_once_on_test" in sources else sources)
-    selected_models = st.multiselect("Models", sorted(comparison["model"].unique().tolist()), default=sorted(comparison["model"].unique().tolist()))
-    filtered = comparison.loc[comparison["source"].isin(selected_sources) & comparison["model"].isin(selected_models)].copy()
-    if filtered.empty:
-        st.warning("Select at least one evaluation source and model.")
-        return
-    best = filtered.loc[filtered["mae_minutes"].idxmin()]
-    cols = st.columns(4)
-    with cols[0]: kpi("Best MAE", f"{best.mae_minutes:.2f} min", str(best.model))
-    with cols[1]: kpi("Best RMSE", f"{filtered.rmse_minutes.min():.2f} min", "selected view")
-    with cols[2]: kpi("Best R²", f"{filtered.r2.max():.3f}", "selected view")
-    with cols[3]: kpi("Test rows", f"{int(filtered.test_rows.max()):,}", "saved holdout")
-    st.subheader("Metric comparison")
-    table = filtered[["source", "model", "configuration", "mae_minutes", "rmse_minutes", "r2"]].copy()
-    table.columns = ["Source", "Model", "Configuration", "MAE (min)", "RMSE (min)", "R²"]
-    st.dataframe(table.sort_values("MAE (min)"), hide_index=True, width="stretch")
-    chart_left, chart_right = st.columns(2)
-    chart_frame = filtered.copy()
-    chart_frame["label"] = chart_frame["model"] + " · " + chart_frame["source"]
-    with chart_left:
-        st.markdown("**MAE**")
-        st.bar_chart(chart_frame.set_index("label")["mae_minutes"], height=300)
-    with chart_right:
-        st.markdown("**R²**")
-        st.bar_chart(chart_frame.set_index("label")["r2"], height=300)
-    st.subheader("Saved prediction error profile")
-    predictions = get_canonical_predictions()
-    if predictions.empty:
-        st.warning("Canonical test predictions are unavailable; the model comparison above remains available.")
-        return
-    error_cols = [c for c in predictions.columns if c.endswith("_prediction_minutes")]
-    error_model = st.selectbox("Canonical prediction series", error_cols, format_func=lambda x: x.replace("_prediction_minutes", "").replace("_", " ").title())
-    error = predictions["actual_arrival_delay_minutes"] - predictions[error_model]
-    error_frame = pd.DataFrame({"absolute_error": error.abs(), "signed_error": error})
-    error_frame["error_band"] = pd.cut(error_frame["absolute_error"], [-1, 15, 30, 60, 120, float("inf")], labels=["0–15", "16–30", "31–60", "61–120", "120+"])
-    band = error_frame.groupby("error_band", observed=False).agg(records=("absolute_error", "size"), mean_absolute_error=("absolute_error", "mean")).reset_index()
-    e1, e2 = st.columns(2)
-    with e1: st.dataframe(band, hide_index=True, width="stretch")
-    with e2: st.bar_chart(band.set_index("error_band")["mean_absolute_error"], height=260)
+    page_intro("Model performance", "See every saved result", "Models, baselines, tuned versions, and feature experiments are shown with their evaluation condition.")
+    results = all_model_results()
+    if results.empty: st.error("No saved model reports were found."); return
+    st.markdown('<div class="notice"><strong>Important</strong> · Compare rows only within the same condition. Canonical results use 20 features; v2 results use 64 engineered features; ablations intentionally remove feature groups. A lower score in one condition is not automatically better than a score in another.</div>', unsafe_allow_html=True)
+    conditions = sorted(results.condition.unique()); chosen = st.multiselect("Show evaluation conditions", conditions, default=conditions); view = results[results.condition.isin(chosen)].copy(); type_filter = st.multiselect("Show result types", sorted(view.result_type.unique()), default=sorted(view.result_type.unique())); view = view[view.result_type.isin(type_filter)]
+    if view.empty: st.info("Choose at least one condition and result type."); return
+    best = view.loc[view.mae_minutes.idxmin()]; a,b,c,d = st.columns(4)
+    with a: kpi("Lowest MAE", f"{best.mae_minutes:.2f} min", f"{best.model} · {best.condition.split(':')[0]}")
+    with b: kpi("Rows shown", f"{len(view):,}", "saved result rows")
+    with c: kpi("Models", f"{view.model.nunique():,}", "names in view")
+    with d: kpi("Test rows", f"{int(view.test_rows.max()):,}", "largest saved holdout")
+    st.subheader("Metric table"); table = view[["condition","result_type","model","configuration","source","mae_minutes","rmse_minutes","r2","test_rows","report_file"]].copy(); table.columns = ["Condition","Type","Model","Setup","Experiment/source","MAE (min)","RMSE (min)","R²","Test rows","Saved report file"]; st.dataframe(table.sort_values(["Condition","MAE (min)"]), hide_index=True, width="stretch")
+    st.subheader("Quick view within a single condition"); chart_condition = st.selectbox("Condition for chart", sorted(view.condition.unique())); chart = view[view.condition.eq(chart_condition)].copy(); chart["label"] = chart.model + " · " + chart.result_type; l,r = st.columns(2)
+    with l: st.caption("MAE: average absolute difference between predicted and actual delay."); st.bar_chart(chart.set_index("label")["mae_minutes"], height=300)
+    with r: st.caption("R²: how much variation is explained in this same test set; higher is better."); st.bar_chart(chart.set_index("label")["r2"], height=300)
+    takeaway("The table is the audit: every displayed row comes from a saved report, and the report filename is shown so the result can be traced.")
 
 
 def render_network() -> None:
-    st.markdown('<div class="eyebrow">Network analysis</div>', unsafe_allow_html=True)
-    st.title("Connectivity, centrality, and delay")
-    stations = get_network_stations()
-    components = get_network_components()
-    correlations = get_network_correlations()
-    groups = get_network_groups()
-    top = get_network_top()
-    if stations.empty or components.empty:
-        st.warning("Saved network tables are unavailable. Expected the network_v2_* reports in reports/.")
-        return
-    measure_map = {"Degree": "degree", "Weighted degree": "weighted_degree", "Betweenness": "betweenness", "Closeness": "closeness"}
-    measure_label = st.selectbox("Centrality measure", list(measure_map))
-    measure = measure_map[measure_label]
-    cols = st.columns(4)
-    with cols[0]: kpi("Graph stations", f"{len(stations):,}", "saved station table")
-    with cols[1]: kpi("Connections", f"{int(components.edge_count.sum()):,}", "all components")
-    with cols[2]: kpi("Components", f"{len(components):,}", "connected components")
-    with cols[3]: kpi("Stations in largest", f"{int(components.loc[components.is_largest_component, 'station_count'].max()):,}", "component")
-    left, right = st.columns([1.1, .9])
-    with left:
-        st.subheader("Centrality and average delay")
-        plot = stations[[measure, "mean_arrival_delay", "observation_count", "station"]].dropna().copy()
-        plot = plot.rename(columns={measure: "centrality"}).sort_values("observation_count", ascending=False).head(2500)
-        st.scatter_chart(plot, x="centrality", y="mean_arrival_delay", size="observation_count", color="#31d7c4", height=360)
-    with right:
-        st.subheader("Exploratory correlations")
-        corr = correlations.loc[correlations["centrality_measure"].isin([measure, "degree_centrality"])]
-        st.dataframe(corr[["centrality_measure", "delay_or_coverage_outcome", "spearman_rho_station_level", "stations_used"]], hide_index=True, width="stretch")
-        st.caption("Station-level associations are descriptive and can be confounded by traffic volume and service mix.")
-    st.subheader("Most connected stations")
-    top_measure = top.loc[top["ranking_measure"].str.contains(measure_label, case=False, na=False)].head(10)
-    if top_measure.empty:
-        top_measure = stations.sort_values(measure, ascending=False).head(10)[["station", measure, "weighted_degree", "betweenness", "closeness"]]
-    st.dataframe(top_measure, hide_index=True, width="stretch")
-    st.subheader("Delay by centrality quartile")
-    group_measure = "degree_centrality" if measure == "degree" else measure
-    group = groups.loc[groups["centrality_measure"].eq(group_measure)].copy()
-    if not group.empty:
-        st.bar_chart(group.set_index("quartile")["observation_weighted_mean_delay"], height=280)
-        st.dataframe(group[["quartile", "station_count", "observation_count", "observation_weighted_mean_delay", "observation_weighted_on_time_rate"]], hide_index=True, width="stretch")
+    page_intro("Network analysis", "How station connections relate to delay", "Explore whether more connected stations show different delay patterns. These are descriptive patterns, not causes.")
+    stations, components = read_csv("network_v2_station_connectivity.csv"), read_csv("network_v2_component_summary.csv"); correlations, groups, top = read_csv("network_v2_centrality_delay_correlations.csv"), read_csv("network_v2_delay_by_centrality_group.csv"), read_csv("network_v2_top_stations.csv")
+    if stations.empty or components.empty: st.warning("Saved network tables are unavailable."); return
+    labels = {"Connections (degree)":"degree","Weighted connections":"weighted_degree","Betweenness":"betweenness","Closeness":"closeness"}; label = st.selectbox("What should station importance mean?", list(labels)); measure = labels[label]; a,b,c,d = st.columns(4)
+    with a: kpi("Stations", f"{len(stations):,}", "saved station table")
+    with b: kpi("Connections", f"{int(components.edge_count.sum()):,}", "network edges")
+    with c: kpi("Groups", f"{len(components):,}", "connected components")
+    with d: kpi("Largest group", f"{int(components.station_count.max()):,}", "stations")
+    st.subheader("Station importance and average delay"); st.caption("Each dot is a station; the chart checks whether station importance and average delay move together."); plot = stations[[measure,"mean_arrival_delay","observation_count","station"]].dropna().rename(columns={measure:"importance"}).sort_values("observation_count", ascending=False).head(2500); st.scatter_chart(plot, x="importance", y="mean_arrival_delay", size="observation_count", color="#31d7c4", height=360)
+    st.subheader("Most connected stations"); st.caption("These stations rank highest on the selected network measure."); selected_top = top[top.ranking_measure.str.contains(label, case=False, na=False, regex=False)].head(10) if not top.empty else pd.DataFrame(); st.dataframe(selected_top if not selected_top.empty else stations.sort_values(measure, ascending=False).head(10), hide_index=True, width="stretch")
+    st.subheader("Delay by station group"); st.caption("Bars show average delay for four groups, from lower to higher network importance."); group_measure = "degree_centrality" if measure == "degree" else measure; group = groups[groups.centrality_measure.eq(group_measure)] if not groups.empty else pd.DataFrame()
+    if not group.empty: st.bar_chart(group.set_index("quartile")["observation_weighted_mean_delay"], height=280)
+    takeaway("Network charts show association only. Traffic volume, timetable mix, and station type may also explain the pattern.")
 
 
 def render_explainability() -> None:
-    st.markdown('<div class="eyebrow">Explainability and errors</div>', unsafe_allow_html=True)
-    st.title("Understand model behaviour")
-    st.caption("These views reuse the saved Ridge coefficient analysis and saved v2 prediction error summaries. Tree estimators were not saved with feature-level explainers.")
-    coefficients = get_ridge_coefficients().copy()
-    if coefficients.empty:
-        st.warning("Saved Ridge coefficients are unavailable. Expected reports/feature_ablation_v2_resumed_ridge_coefficients.csv.")
-        return
-    numeric = coefficients.loc[~coefficients["source_feature"].isin(["train", "station", "scheduled_time_of_day", "network_component_id"])].drop_duplicates("source_feature").head(15).sort_values("coefficient")
-    st.subheader("Largest numeric Ridge coefficients")
-    st.bar_chart(numeric.set_index("source_feature")["coefficient"], height=360)
-    st.caption("Signed coefficients show direction within the saved Ridge model; magnitudes are not causal or directly comparable across one-hot and scaled fields.")
-    images_left, images_right = st.columns(2)
-    with images_left:
-        st.image(str(PLOT_DIR / "explainability_v2_actual_vs_predicted.png"), caption="Saved v2 actual versus predicted values")
-    with images_right:
-        st.image(str(PLOT_DIR / "explainability_v2_residual_distribution.png"), caption="Saved v2 residual distribution")
-    st.subheader("Where errors concentrate")
-    bands = get_error_bands()
-    if bands.empty:
-        st.warning("Saved error-band analysis is unavailable.")
-        return
-    models = sorted(bands["model"].unique().tolist())
-    chosen = st.selectbox("Error summary model", models)
-    band_view = bands.loc[bands["model"].eq(chosen)].copy()
-    st.dataframe(band_view, hide_index=True, width="stretch")
-    st.bar_chart(band_view.set_index("actual_delay_band")["mae_minutes"], height=280)
-    st.subheader("Errors by degree-centrality group")
-    centrality = get_error_centrality().loc[lambda d: d["model"].eq(chosen)].copy()
-    st.dataframe(centrality, hide_index=True, width="stretch")
-    st.bar_chart(centrality.set_index("degree_centrality_group")["mean_absolute_error_minutes"], height=280)
+    page_intro("Explainability", "Why predictions differ", "The saved analysis shows which inputs are linked with a Ridge estimate and which cases are hardest to predict.")
+    st.markdown('<div class="notice"><strong>Read this simply</strong> · A positive coefficient is linked with a higher estimate and a negative coefficient with a lower estimate. These are patterns in one saved Ridge model, not proof that a feature causes delay.</div>', unsafe_allow_html=True)
+    coefficients = read_csv("feature_ablation_v2_resumed_ridge_coefficients.csv")
+    if coefficients.empty: st.warning("Saved Ridge coefficients are unavailable."); return
+    numeric = coefficients[~coefficients.source_feature.isin(["train","station","scheduled_time_of_day","network_component_id"])].drop_duplicates("source_feature").copy()
+    numeric["absolute_coefficient"] = numeric["coefficient"].abs()
+    numeric = numeric.nlargest(12, "absolute_coefficient").sort_values("coefficient")
+    st.subheader("Most noticeable saved Ridge inputs")
+    st.caption("These are the largest numeric coefficients in absolute size. Coefficient size is not a universal feature-importance score.")
+    st.bar_chart(numeric.set_index("source_feature")["coefficient"], height=330)
+
+    bands = read_csv("explainability_v2_error_by_delay_band.csv")
+    centrality = read_csv("explainability_v2_error_by_centrality_group.csv")
+    if not bands.empty:
+        chosen = st.selectbox("Model error summary", sorted(bands.model.unique()))
+        band = bands[bands.model.eq(chosen)].copy()
+        hardest = band.loc[band.mae_minutes.idxmax(), "actual_delay_band"]
+        st.subheader("Where the model struggles")
+        st.caption(f"The largest average error for {chosen} is in the {hardest.replace('_', ' ')} delay group.")
+        l, r = st.columns(2)
+        with l: st.bar_chart(band.set_index("actual_delay_band")["mae_minutes"], height=280)
+        with r: st.dataframe(band[["actual_delay_band", "row_count", "mae_minutes", "within_30_minutes_pct"]], hide_index=True, width="stretch")
+    if not centrality.empty:
+        centrality = centrality[centrality.model.eq(chosen)].copy()
+        st.subheader("Errors by station importance")
+        st.caption("The highest centrality group has the largest saved average error for this model; this may also reflect service mix and traffic volume.")
+        st.bar_chart(centrality.set_index("degree_centrality_group")["mean_absolute_error_minutes"], height=260)
+
+    l, r = st.columns(2)
+    with l:
+        st.caption("Actual vs predicted: points closer to the diagonal are more accurate.")
+        path = PLOT_DIR / "explainability_v2_actual_vs_predicted.png"
+        if path.exists(): st.image(str(path), width="stretch")
+    with r:
+        st.caption("Residuals: shows how far predictions miss the actual delay.")
+        path = PLOT_DIR / "explainability_v2_residual_distribution.png"
+        if path.exists(): st.image(str(path), width="stretch")
+    takeaway("The saved Ridge analysis is the available feature-level explanation. Detailed tree explanations were not saved, so this page does not invent them or retrain a model.")
 
 
 def main() -> None:
-    _inject_css()
+    _css()
     with st.sidebar:
-        st.markdown('<div class="brand-mark"><div class="brand-icon" aria-hidden="true">R</div><div><div class="brand-name">Railway Intelligence</div><div class="brand-sub">Arrival delay research app</div></div></div>', unsafe_allow_html=True)
-        st.markdown('<div class="nav-label">Explore</div>', unsafe_allow_html=True)
-        page = st.radio("Navigate", ["Prediction", "Overview", "Model Performance", "Network Analysis", "Explainability"], label_visibility="collapsed", help="Choose a project page. Prediction is first for quick access.")
-        st.divider()
-        st.markdown('<div class="sidebar-status"><strong>Model ready</strong>Random Forest | complete v2 features<br>Saved model | no live retraining</div>', unsafe_allow_html=True)
-    if page == "Overview":
-        render_home()
-    elif page == "Prediction":
-        render_prediction()
-    elif page == "Model Performance":
-        render_performance()
-    elif page == "Network Analysis":
-        render_network()
-    else:
-        render_explainability()
+        st.markdown('<div class="brand"><div class="brand-icon">R</div><div><div class="brand-name">Railway Intelligence</div><div class="brand-sub">Arrival delay research app</div></div></div>', unsafe_allow_html=True); st.markdown('<div class="section-kicker">Explore</div>', unsafe_allow_html=True); page = st.radio("Navigate", ["Overview","Prediction","Model Performance","Network Analysis","Explainability"], label_visibility="collapsed"); st.divider(); st.caption("Saved results only · no retraining")
+    if page == "Overview": render_overview()
+    elif page == "Prediction": render_prediction()
+    elif page == "Model Performance": render_performance()
+    elif page == "Network Analysis": render_network()
+    else: render_explainability()
 
 
 if __name__ == "__main__":

@@ -5,11 +5,11 @@
 - Raw files under `data/raw/`, processed tables under `data/processed/`, model artifacts under `models/`, reports under `reports/`, and Python source under `src/` were preserved.
 - The two protocol documents were moved from the repository root to `docs/`. No content was discarded; README links were updated.
 - The empty `tests/` and `notebooks/` directories were preserved as project extension points. No temporary or research output was removed because each existing report is referenced by a script or records a prior experiment.
-- The old and v2 scripts are intentional historical alternatives, not safe duplicates to delete. Their feature schemas, preprocessing, sample sizes, and reported results differ.
+- Legacy v1 scripts, datasets, models, and reports have been removed. The retained pipeline is the controlled v2 implementation and its saved canonical comparison artifacts.
 
 ## Pipeline ownership
 
-The current reference path is `graph_analysis.py` -> `advanced_features_v2.py` -> `feature_ablation_v2.py` / `canonical_evaluation.py` -> the v2 tuning scripts -> `finalize_best_model_v2.py` -> `predict_arrival_delay_v2.py`. `network_analysis_v2.py` and `explainability_v2.py` consume saved artifacts for research interpretation. Legacy scripts remain available for historical comparison and are not part of the controlled v2 ranking.
+The current reference path is `graph_analysis.py` -> `advanced_features_v2.py` -> `feature_ablation_v2.py` / `canonical_evaluation.py` -> the v2 tuning scripts -> `finalize_best_model_v2.py` -> `predict_arrival_delay_v2.py`. `network_analysis_v2.py` and `explainability_v2.py` consume saved artifacts for research interpretation. Legacy v1 pipelines are not part of the controlled v2 ranking or Streamlit app.
 
 ## Path and dependency audit
 
@@ -29,5 +29,5 @@ Every package in `requirements.txt` is used by the source scripts or core app: N
 
 - There is no project-owned automated test suite; verification is currently syntax, artifact, report, and inference smoke checking.
 - The v2 joblib artifact is ignored by Git due to the existing model-file rule; the manifest records its schema and metrics, but the binary must be preserved separately for deployment.
-- Legacy scripts have inconsistent path style and execute work at import time. They remain unchanged to protect prior outputs.
+- Legacy v1 scripts and artifacts were removed because the Streamlit app uses only the v2 model, v2 engineered records, network reports, and saved canonical comparisons.
 - The prediction helper takes engineered v2 rows and does not provide a live raw-data feature service.
